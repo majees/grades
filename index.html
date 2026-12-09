@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بوابة الدرجات — مدرسة ضرار بن الخطاب للبنين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script>
+  // ===== ضع هنا رابط تطبيق الويب الذي حصلت عليه من Google Apps Script =====
+  const API_URL = 'https://script.google.com/macros/s/AKfycbyI4kbYSDzAMCZuI-ITeKvIOk2WWa5HkhNbkMFBJzr6Mv-qlM5jo4luM1juG6MNhrlh/exec';
+  const SCHOOL_NAME = 'مدرسة ضرار بن الخطاب للبنين';
+</script>
+<style>
+  :root {
+    --ink: #1d2a33; --muted: #5d6b75; --line: #dfe5e8; --bg: #f4f6f5; --card: #ffffff;
+    --brand: #0f5c4d; --brand-2: #e7f1ee; --accent: #b8862b; --danger: #b3261e; --ok: #1e7b45;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Tajawal', Tahoma, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; }
+  button, input, select, textarea { font: inherit; }
+  header.top { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  header.top h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+  header.top .sub { font-size: .85rem; opacity: .85; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 14px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--brand); }
+  .card h3 { margin: 0 0 8px; font-size: 1rem; }
+  .hidden { display: none !important; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  .row > * { flex: 1 1 160px; }
+  label { display: block; font-size: .88rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
+  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #c9d2d6; border-radius: 8px; background: #fff; color: var(--ink); }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
+  textarea { min-height: 110px; resize: vertical; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 8px; cursor: pointer; font-weight: 700; white-space: nowrap; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn.secondary { background: #fff; color: var(--brand); }
+  .btn.danger { background: #fff; color: var(--danger); border-color: #e3b5b2; }
+  .btn.small { padding: 4px 10px; font-size: .85rem; font-weight: 500; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .grow0 { flex: 0 0 auto !important; }
+  /* بوابة الدخول */
+  .login-wrap { max-width: 440px; margin: 30px auto; }
+  .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
+  .tabs button { border: 0; background: none; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tabs button.active { color: var(--brand); border-bottom-color: var(--brand); }
+  .pin { font-size: 1.6rem; letter-spacing: .4em; text-align: center; direction: ltr; }
+  /* جداول */
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: right; vertical-align: middle; }
+  th { background: var(--brand-2); color: var(--brand); font-weight: 700; white-space: nowrap; }
+  td.num, th.num { text-align: center; }
+  tbody tr:hover { background: #fafcfb; }
+  .grade-input { width: 90px; text-align: center; direction: ltr; }
+  .grade-input.bad { border-color: var(--danger); background: #fdf0ef; }
+  .pw { font-family: monospace; font-size: 1.05rem; direction: ltr; display: inline-block; letter-spacing: .1em; }
+  /* ملخص */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--brand-2); border-radius: 10px; padding: 12px; }
+  .stat .v { font-size: 1.5rem; font-weight: 800; color: var(--brand); }
+  .stat .l { font-size: .85rem; color: var(--muted); }
+  .badge { display: inline-block; background: var(--danger); color: #fff; border-radius: 99px; padding: 0 7px; font-size: .75rem; margin-inline-start: 4px; }
+  .pill { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .8rem; background: #eef1f2; color: var(--muted); }
+  .pill.new { background: #fdecea; color: var(--danger); }
+  .pill.done { background: #e6f4ec; color: var(--ok); }
+  .msg { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .msg .meta { font-size: .82rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .msg .reply { background: var(--brand-2); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
+  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
+  .checks label { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; color: var(--ink); cursor: pointer; margin: 0; }
+  .checks input { width: auto; }
+  .hint { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
+  .muted { color: var(--muted); }
+  .dirty { color: var(--accent); font-weight: 700; }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 50; max-width: 90vw; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+  #toast.error { background: var(--danger); }
+  #toast.success { background: var(--ok); }
+  #loader { position: fixed; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--brand)); animation: load 1s linear infinite; z-index: 60; }
+  @keyframes load { from { opacity: .4; } 50% { opacity: 1; } to { opacity: .4; } }
+  /* منطقة الطباعة */
+  #print-area { display: none; }
+  .report { page-break-after: always; break-after: page; padding: 10px 4px; }
+  .report:last-child { page-break-after: auto; break-after: auto; }
+  .report-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--brand); padding-bottom: 8px; margin-bottom: 12px; }
+  .report-head h2 { margin: 0; color: var(--brand); font-size: 1.2rem; }
+  .sign { display: flex; justify-content: space-between; margin-top: 40px; font-size: .9rem; }
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .login-card { border: 1.5px dashed #888; border-radius: 8px; padding: 10px; text-align: center; break-inside: avoid; font-size: .85rem; }
+  .login-card .pw { font-size: 1.4rem; font-weight: 800; }
+  @media print {
+    body { background: #fff; }
+    body > *:not(#print-area) { display: none !important; }
+    #print-area { display: block !important; }
+    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    table { font-size: 11pt; }
+  }
+  @media (max-width: 600px) {
+    .tabs button { padding: 8px 9px; font-size: .9rem; }
+    th, td { padding: 6px; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1 id="schoolTitle">بوابة الدرجات</h1>
+    <div class="sub" id="headerSub">مدرسة ضرار بن الخطاب للبنين</div>
+  </div>
+  <button id="logoutBtn" class="btn secondary small hidden" onclick="logout()">تسجيل الخروج</button>
+</header>
+<div id="loader" class="hidden"></div>
+<div id="toast" class="hidden"></div>
+
+<main>
+  <!-- ========== صفحة الدخول ========== -->
+  <section id="loginView" class="login-wrap">
+    <div class="card">
+      <div class="tabs" role="tablist">
+        <button class="active" data-login="student" onclick="switchLogin('student')">دخول الطالب / ولي الأمر</button>
+        <button data-login="teacher" onclick="switchLogin('teacher')">دخول المعلم</button>
+      </div>
+      <form id="studentLoginForm" onsubmit="studentLogin(event)">
+        <label for="studentPin">الرقم السري للطالب</label>
+        <input id="studentPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="••••••" required>
+        <p class="hint">أدخل الرقم السري المكتوب في البطاقة التي استلمتها من المعلم.</p>
+        <button class="btn" style="width:100%;margin-top:8px">دخول</button>
+      </form>
+      <form id="teacherLoginForm" class="hidden" onsubmit="teacherLogin(event)">
+        <label for="teacherPass">كلمة مرور المعلم</label>
+        <input id="teacherPass" type="password" autocomplete="current-password" required>
+        <button class="btn" style="width:100%;margin-top:12px">دخول</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ========== صفحة الطالب ========== -->
+  <section id="studentView" class="hidden">
+    <div class="card">
+      <h2 id="stuName"></h2>
+      <div class="muted" id="stuClass"></div>
+    </div>
+    <div class="card">
+      <div class="row" style="align-items:center;margin-bottom:10px">
+        <h2 style="margin:0">الدرجات</h2>
+        <div class="grow0" style="flex:0 0 auto"><button class="btn secondary small" onclick="refreshStudent()">تحديث</button> <button class="btn small" onclick="printStudentSelf()">طباعة التقرير</button></div>
+      </div>
+      <div id="stuStats" class="stats"></div>
+      <div class="table-wrap"><table id="stuTable"></table></div>
+    </div>
+    <div class="card">
+      <h2>مراسلة المعلم</h2>
+      <form onsubmit="sendStudentMessage(event)">
+        <label for="stuMsg">اكتب رسالتك أو ملاحظتك</label>
+        <textarea id="stuMsg" maxlength="1000" required></textarea>
+        <button class="btn" style="margin-top:8px">إرسال</button>
+      </form>
+      <h3 style="margin-top:18px">رسائلي السابقة</h3>
+      <div id="stuMsgs"></div>
+    </div>
+  </section>
+
+  <!-- ========== صفحة المعلم ========== -->
+  <section id="teacherView" class="hidden">
+    <div class="tabs" id="teacherTabs">
+      <button class="active" data-tab="students" onclick="showTab('students')">الطلاب</button>
+      <button data-tab="activities" onclick="showTab('activities')">الأنشطة والاختبارات</button>
+      <button data-tab="grades" onclick="showTab('grades')">رصد الدرجات</button>
+      <button data-tab="reports" onclick="showTab('reports')">التقارير</button>
+      <button data-tab="messages" onclick="showTab('messages')">الرسائل <span id="msgBadge"></span></button>
+      <button data-tab="settings" onclick="showTab('settings')">الإعدادات</button>
+    </div>
+
+    <!-- الطلاب -->
+    <div id="tab-students" class="tab">
+      <div class="card">
+        <h2>إضافة طلاب</h2>
+        <div class="row">
+          <div><label for="newClass">الصف (مثال: 7/1)</label><input id="newClass" list="classList" placeholder="7/1"></div>
+        </div>
+        <label for="newNames" style="margin-top:10px">أسماء الطلاب — اسم واحد في كل سطر</label>
+        <textarea id="newNames" placeholder="محمد سالم البلوشي&#10;أحمد خالد الحارثي"></textarea>
+        <p class="hint">يمكنك أيضاً لصق عمودين من Excel (الاسم ثم الصف) وسيُقرأ صف كل طالب من العمود الثاني. يُنشأ رقم سري ثابت لكل طالب تلقائياً، ولا تتكرر الأسماء الموجودة.</p>
+        <button class="btn" style="margin-top:8px" onclick="addStudents()">إضافة الطلاب</button>
+      </div>
+      <div class="card">
+        <div class="row" style="align-items:end">
+          <div><label for="stuFilter">عرض الصف</label><select id="stuFilter" onchange="renderStudents()"></select></div>
+          <div><label for="stuSearch">بحث بالاسم</label><input id="stuSearch" oninput="renderStudents()"></div>
+          <div class="grow0" style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn secondary" onclick="generateMissing()">توليد الأرقام الناقصة</button>
+            <button class="btn" onclick="printLoginCards()">طباعة بطاقات الدخول</button>
+          </div>
+        </div>
+        <p class="muted" id="stuCount" style="margin:10px 0 4px"></p>
+        <div class="table-wrap"><table id="studentsTable"></table></div>
+      </div>
+    </div>
+
+    <!-- الأنشطة -->
+    <div id="tab-activities" class="tab hidden">
+      <div class="card">
+        <h2>إضافة نشاط أو اختبار</h2>
+        <div class="row">
+          <div style="flex:2 1 240px"><label for="actName">اسم النشاط / الاختبار</label><input id="actName" placeholder="اختبار قصير 1"></div>
+          <div><label for="actMax">الدرجة العظمى</label><input id="actMax" type="number" min="0.5" step="0.5" value="10"></div>
+          <div><label for="actDate">التاريخ</label><input id="actDate" type="date"></div>
+        </div>
+        <label style="margin-top:10px">الصفوف التي يتكرر لها النشاط</label>
+        <div class="checks" id="actClasses"></div>
+        <p class="hint">اترك «جميع الصفوف» محدداً ليظهر النشاط تلقائياً لكل الصفوف، بما فيها الصفوف التي تضيفها لاحقاً.</p>
+        <button class="btn" style="margin-top:10px" onclick="addActivity()">إضافة النشاط</button>
+      </div>
+      <div class="card">
+        <h2>الأنشطة الحالية</h2>
+        <div class="table-wrap"><table id="activitiesTable"></table></div>
+      </div>
+    </div>
+
+    <!-- رصد الدرجات -->
+    <div id="tab-grades" class="tab hidden">
+      <div class="card">
+        <h2>رصد الدرجات</h2>
+        <div class="row">
+          <div><label for="gClass">الصف</label><select id="gClass" onchange="onGradeClassChange()"></select></div>
+          <div style="flex:2 1 220px"><label for="gAct">النشاط</label><select id="gAct" onchange="renderGradeSheet()"></select></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div><label for="fillValue">تعبئة الخانات الفارغة بدرجة</label><input id="fillValue" type="number" step="0.5" placeholder="مثال: 10"></div>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn secondary" onclick="fillEmpty()">تعبئة</button></div>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn" id="saveGradesBtn" onclick="saveGrades()">حفظ الدرجات</button></div>
+        </div>
+        <p class="hint">اكتب الدرجة واضغط Enter للانتقال إلى الطالب التالي. الخانة الفارغة تعني «لم تُرصد». <span id="dirtyNote" class="dirty"></span></p>
+        <div class="table-wrap" style="margin-top:10px"><table id="gradeSheet"></table></div>
+      </div>
+    </div>
+
+    <!-- التقارير -->
+    <div id="tab-reports" class="tab hidden">
+      <div class="card">
+        <h2>تقرير الصف</h2>
+        <div class="row">
+          <div><label for="rClass">الصف</label><select id="rClass" onchange="renderClassReport()"></select></div>
+          <div class="grow0" style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">
+            <button class="btn" onclick="printClassReport()">طباعة تقرير الصف</button>
+            <button class="btn secondary" onclick="printAllIndividual()">طباعة تقارير فردية لكل الطلاب</button>
+            <button class="btn secondary" onclick="exportCSV()">تنزيل Excel (CSV)</button>
+          </div>
+        </div>
+        <div id="classReportView" style="margin-top:14px"></div>
+      </div>
+      <div class="card">
+        <h2>تقرير طالب</h2>
+        <div class="row">
+          <div style="flex:2 1 240px"><label for="rStudent">الطالب</label><select id="rStudent" onchange="renderStudentReportView()"></select></div>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="printOneStudent()">طباعة</button></div>
+        </div>
+        <div id="studentReportView" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- الرسائل -->
+    <div id="tab-messages" class="tab hidden">
+      <div class="card">
+        <div class="row" style="align-items:center">
+          <h2 style="margin:0">رسائل الطلاب وأولياء الأمور</h2>
+          <div class="grow0" style="flex:0 0 auto"><select id="msgFilter" onchange="renderMessages()"><option value="all">كل الرسائل</option><option value="new">الجديدة فقط</option><option value="open">بدون رد</option></select></div>
+        </div>
+        <div id="messagesList" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- الإعدادات -->
+    <div id="tab-settings" class="tab hidden">
+      <div class="card">
+        <h2>تغيير كلمة مرور المعلم</h2>
+        <div class="row">
+          <div><label for="oldPass">كلمة المرور الحالية</label><input id="oldPass" type="password"></div>
+          <div><label for="newPass">كلمة المرور الجديدة</label><input id="newPass" type="password"></div>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="changePassword()">حفظ</button></div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>البيانات</h2>
+        <p class="muted">كل البيانات محفوظة في جدول Google Sheets، ويمكنك فتحه ومراجعته في أي وقت. اضغط «تحديث» لجلب آخر التعديلات.</p>
+        <button class="btn secondary" onclick="loadAll()">تحديث البيانات من الجدول</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="print-area"></div>
+
+<script>
+// ================= الأدوات العامة =================
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
+  del(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
+};
+let toastTimer;
+function toast(msg, type = '') {
+  const t = $('toast'); t.textContent = msg; t.className = type; clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = 'hidden', 3500);
+}
+let pending = 0;
+async function api(action, payload = {}) {
+  if (!API_URL || API_URL.indexOf('http') !== 0) { toast('لم يُضبط رابط الخادم API_URL في ملف index.html', 'error'); throw new Error('no api'); }
+  pending++; $('loader').classList.remove('hidden');
+  try {
+    const body = Object.assign({ action }, payload);
+    if (state.token) body.token = state.token;
+    // نص عادي لتجنب طلب CORS المسبق مع Google Apps Script
+    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
+    const data = await res.json();
+    if (data.auth === false) { toast(data.error, 'error'); logout(true); }
+    return data;
+  } catch (e) {
+    toast('تعذّر الاتصال بالخادم. تحقق من الإنترنت ومن رابط API_URL', 'error');
+    return { ok: false, error: 'network' };
+  } finally {
+    pending--; if (!pending) $('loader').classList.add('hidden');
+  }
+}
+function fmt(n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100); }
+function appliesTo(act, cls) {
+  const c = String(act.classes || 'الكل').trim();
+  if (!c || c === 'الكل') return true;
+  return c.split(/[,،]/).map(s => s.trim()).includes(String(cls).trim());
+}
+function sortAr(a, b) { return String(a).localeCompare(String(b), 'ar'); }
+function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
+
+const state = { token: null, data: null, student: null, studentPin: null, gradeDirty: false };
+
+// ================= الدخول =================
+function switchLogin(which) {
+  document.querySelectorAll('[data-login]').forEach(b => b.classList.toggle('active', b.dataset.login === which));
+  $('studentLoginForm').classList.toggle('hidden', which !== 'student');
+  $('teacherLoginForm').classList.toggle('hidden', which !== 'teacher');
+}
+async function studentLogin(e) {
+  e.preventDefault();
+  const pin = $('studentPin').value.trim();
+  const r = await api('studentLogin', { password: pin });
+  if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
+  state.studentPin = pin; store.set('stuPin', pin);
+  showStudent(r);
+}
+async function teacherLogin(e) {
+  e.preventDefault();
+  const r = await api('teacherLogin', { password: $('teacherPass').value });
+  if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
+  state.token = r.token; store.set('tToken', r.token);
+  $('teacherPass').value = '';
+  await enterTeacher();
+}
+function logout(silent) {
+  if (state.token && !silent) api('logout');
+  state.token = null; state.student = null; state.studentPin = null; state.data = null;
+  store.del('tToken'); store.del('stuPin');
+  ['studentView', 'teacherView'].forEach(id => $(id).classList.add('hidden'));
+  $('loginView').classList.remove('hidden'); $('logoutBtn').classList.add('hidden');
+  $('studentPin').value = ''; switchLogin('student');
+}
+
+// ================= صفحة الطالب =================
+function showStudent(r) {
+  state.student = r;
+  $('loginView').classList.add('hidden'); $('studentView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+  $('stuName').textContent = r.student.name;
+  $('stuClass').textContent = 'الصف: ' + r.student.cls;
+  const s = summarize(r.activities, r.grades);
+  $('stuStats').innerHTML = statsHTML(s);
+  $('stuTable').innerHTML = gradesTableHTML(r.activities, r.grades);
+  $('stuMsgs').innerHTML = r.messages.length ? r.messages.map(m => `
+    <div class="msg"><div class="meta"><span>${esc(m.date)}</span>${m.reply ? '<span class="pill done">تم الرد</span>' : '<span class="pill">بانتظار الرد</span>'}</div>
+    <div>${esc(m.text)}</div>
+    ${m.reply ? `<div class="reply"><strong>رد المعلم:</strong> ${esc(m.reply)} <span class="muted" style="font-size:.8rem">(${esc(m.replyDate)})</span></div>` : ''}</div>`).join('')
+    : '<p class="muted">لا توجد رسائل بعد.</p>';
+}
+async function refreshStudent() {
+  const r = await api('studentLogin', { password: state.studentPin });
+  if (r.ok) { showStudent(r); toast('تم التحديث', 'success'); }
+}
+async function sendStudentMessage(e) {
+  e.preventDefault();
+  const text = $('stuMsg').value.trim(); if (!text) return;
+  const r = await api('studentMessage', { password: state.studentPin, message: text });
+  if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
+  $('stuMsg').value = ''; toast('تم إرسال رسالتك إلى المعلم', 'success');
+  refreshStudent();
+}
+function printStudentSelf() {
+  const r = state.student;
+  printHTML(individualReportHTML(r.student, r.activities, r.grades));
+}
+
+// ================= الحسابات والتقارير المشتركة =================
+function summarize(acts, grades) {
+  let got = 0, max = 0, done = 0;
+  acts.forEach(a => { if (grades[a.id] !== undefined) { got += grades[a.id]; max += a.max; done++; } });
+  const pct = max ? (got / max) * 100 : null;
+  return { got, max, pct, done, total: acts.length };
+}
+function statsHTML(s) {
+  return `
+    <div class="stat"><div class="v">${fmt(s.got)} / ${fmt(s.max)}</div><div class="l">مجموع الدرجات المرصودة</div></div>
+    <div class="stat"><div class="v">${s.done} / ${s.total}</div><div class="l">الأنشطة المرصودة</div></div>`;
+}
+function gradesTableHTML(acts, grades) {
+  if (!acts.length) return '<tr><td class="muted">لا توجد أنشطة بعد.</td></tr>';
+  const s = summarize(acts, grades);
+  return `<thead><tr><th>#</th><th>النشاط / الاختبار</th><th>التاريخ</th><th class="num">الدرجة</th><th class="num">من</th></tr></thead><tbody>` +
+    acts.map((a, i) => {
+      const g = grades[a.id];
+      return `<tr><td>${i + 1}</td><td>${esc(a.name)}</td><td dir="ltr" style="text-align:right">${esc(a.date)}</td><td class="num"><strong>${g === undefined ? '<span class="muted">لم تُرصد</span>' : fmt(g)}</strong></td><td class="num">${fmt(a.max)}</td></tr>`;
+    }).join('') +
+    `<tr style="font-weight:800;background:#f7f9f8"><td></td><td>المجموع</td><td></td><td class="num">${fmt(s.got)}</td><td class="num">${fmt(s.max)}</td></tr></tbody>`;
+}
+function reportHead(title, sub) {
+  return `<div class="report-head"><div><h2>${esc(title)}</h2><div>${sub}</div></div><div style="text-align:left"><strong>${esc(SCHOOL_NAME)}</strong><div class="muted">تاريخ الطباعة: <span dir="ltr">${today()}</span></div></div></div>`;
+}
+function individualReportHTML(student, acts, grades) {
+  const s = summarize(acts, grades);
+  return `<div class="report">${reportHead('تقرير درجات الطالب', `الطالب: <strong>${esc(student.name)}</strong> — الصف: <strong>${esc(student.cls)}</strong>`)}
+    <div class="stats">${statsHTML(s)}</div>
+    <table>${gradesTableHTML(acts, grades)}</table>
+    <div class="sign"><span>توقيع المعلم: ..................</span><span>توقيع ولي الأمر: ..................</span></div></div>`;
+}
+function printHTML(html) {
+  $('print-area').innerHTML = html;
+  setTimeout(() => window.print(), 50);
+}
+
+// ================= صفحة المعلم =================
+async function enterTeacher() {
+  $('loginView').classList.add('hidden'); $('teacherView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
+  $('actDate').value = today();
+  await loadAll();
+}
+async function loadAll() {
+  const r = await api('getAll');
+  if (!r.ok) { if (r.error !== 'network' && r.auth !== false) toast(r.error, 'error'); return; }
+  state.data = r;
+  renderAllTeacher();
+}
+function classesList() { return (state.data?.classes || []).slice().sort(sortAr); }
+function fillSelect(sel, items, keep, placeholder) {
+  const prev = keep ? sel.value : '';
+  sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') + items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
+  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+}
+function renderAllTeacher() {
+  const cls = classesList();
+  let dl = $('classList'); if (!dl) { dl = document.createElement('datalist'); dl.id = 'classList'; document.body.appendChild(dl); }
+  dl.innerHTML = cls.map(c => `<option value="${esc(c)}">`).join('');
+  fillSelect($('stuFilter'), [['', 'كل الصفوف'], ...cls.map(c => [c, c])], true);
+  fillSelect($('gClass'), cls.map(c => [c, c]), true);
+  fillSelect($('rClass'), cls.map(c => [c, c]), true);
+  $('actClasses').innerHTML = `<label><input type="checkbox" id="actAll" checked onchange="toggleAllClasses()"> جميع الصفوف</label>` +
+    cls.map(c => `<label><input type="checkbox" class="actCls" value="${esc(c)}" onchange="if(this.checked) $('actAll').checked=false"> ${esc(c)}</label>`).join('');
+  renderStudents(); renderActivities(); onGradeClassChange(true); renderClassReport(); renderMessages();
+}
+function showTab(name) {
+  if (state.gradeDirty && name !== 'grades' && !confirm('لديك درجات لم تُحفظ. هل تريد المغادرة دون حفظ؟')) return;
+  if (name !== 'grades') state.gradeDirty = false, $('dirtyNote').textContent = '';
+  document.querySelectorAll('#teacherTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name));
+  if (name === 'grades') renderGradeSheet();
+  if (name === 'reports') { renderClassReport(); }
+}
+
+// ----- الطلاب -----
+function parseNames() {
+  const defCls = $('newClass').value.trim();
+  return $('newNames').value.split(/\r?\n/).map(line => {
+    const parts = line.split('\t').map(s => s.trim());
+    return { name: parts[0], cls: parts[1] || defCls };
+  }).filter(s => s.name);
+}
+async function addStudents() {
+  const list = parseNames();
+  if (!list.length) return toast('اكتب أسماء الطلاب أولاً', 'error');
+  if (list.some(s => !s.cls)) return toast('حدد الصف لكل الطلاب', 'error');
+  const r = await api('addStudents', { students: list });
+  if (!r.ok) return r.error !== 'network' && toast(r.error, 'error');
+  toast(`تمت إضافة ${r.added} طالب${r.skipped ? ` (تم تجاهل ${r.skipped} مكرر)` : ''}`, 'success');
+  $('newNames').value = '';
+  await loadAll();
+}
+function filteredStudents() {
+  const cls = $('stuFilter').value, q = $('stuSearch').value.trim();
+  return state.data.students.filter(s => (!cls || s.cls === cls) && (!q || s.name.includes(q)))
+    .sort((a, b) => sortAr(a.cls, b.cls) || sortAr(a.name, b.name));
+}
+function renderStudents() {
+  if (!state.data) return;
+  const list = filteredStudents();
+  $('stuCount').textContent = `عدد الطلاب المعروضين: ${list.length}`;
+  $('studentsTable').innerHTML = list.length ? `<thead><tr><th>#</th><th>اسم الطالب</th><th>الصف</th><th class="num">الرقم السري</th><th>إجراءات</th></tr></thead><tbody>` +
+    list.map((s, i) => `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>
+      <td class="num">${s.password ? `<span class="pw">${esc(s.password)}</span>` : '<span class="muted">لا يوجد</span>'}</td>
+      <td style="white-space:nowrap"><button class="btn secondary small" onclick="editStudent('${esc(s.id)}')">تعديل</button>
+      <button class="btn secondary small" onclick="resetPw('${esc(s.id)}')">رقم جديد</button>
+      <button class="btn danger small" onclick="deleteStudent('${esc(s.id)}')">حذف</button></td></tr>`).join('') + '</tbody>'
+    : '<tr><td class="muted">لا يوجد طلاب. أضف الطلاب من الأعلى.</td></tr>';
+}
+async function editStudent(id) {
+  const s = state.data.students.find(x => x.id === id);
+  const name = prompt('اسم الطالب:', s.name); if (name === null || !name.trim()) return;
+  const cls = prompt('الصف:', s.cls); if (cls === null || !cls.trim()) return;
+  const r = await api('updateStudent', { id, name, cls });
+  if (r.ok) { toast('تم التعديل', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+}
+async function deleteStudent(id) {
+  const s = state.data.students.find(x => x.id === id);
+  if (!confirm(`حذف الطالب «${s.name}» وكل درجاته؟`)) return;
+  const r = await api('deleteStudent', { id });
+  if (r.ok) { toast('تم الحذف', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+}
+async function resetPw(id) {
+  const s = state.data.students.find(x => x.id === id);
+  if (!confirm(`إنشاء رقم سري جديد للطالب «${s.name}»؟ سيتوقف الرقم القديم عن العمل.`)) return;
+  const r = await api('generatePasswords', { studentId: id });
+  if (r.ok) { toast('تم إنشاء رقم سري جديد', 'success'); loadAll(); }
+}
+async function generateMissing() {
+  const r = await api('generatePasswords', {});
+  if (r.ok) { toast(r.generated ? `تم توليد ${r.generated} رقم سري` : 'كل الطلاب لديهم أرقام سرية', 'success'); loadAll(); }
+}
+function printLoginCards() {
+  const list = filteredStudents().filter(s => s.password);
+  if (!list.length) return toast('لا يوجد طلاب لطباعة بطاقاتهم', 'error');
+  const url = location.href.split('#')[0].split('?')[0];
+  printHTML(`<div class="cards-grid">` + list.map(s => `<div class="login-card"><strong>${esc(SCHOOL_NAME)}</strong><div>بوابة الدرجات</div>
+    <div style="margin:4px 0"><strong>${esc(s.name)}</strong> — ${esc(s.cls)}</div><div>الرقم السري</div><div class="pw">${esc(s.password)}</div>
+    <div style="direction:ltr;font-size:.7rem;word-break:break-all">${esc(url)}</div></div>`).join('') + `</div>`);
+}
+
+// ----- الأنشطة -----
+function toggleAllClasses() {
+  if ($('actAll').checked) document.querySelectorAll('.actCls').forEach(c => c.checked = false);
+}
+function selectedClasses() {
+  if ($('actAll').checked) return [];
+  return [...document.querySelectorAll('.actCls:checked')].map(c => c.value);
+}
+async function addActivity() {
+  const name = $('actName').value.trim(), max = Number($('actMax').value);
+  if (!name) return toast('أدخل اسم النشاط', 'error');
+  if (!(max > 0)) return toast('أدخل الدرجة العظمى', 'error');
+  const classes = selectedClasses();
+  if (!$('actAll').checked && !classes.length) return toast('اختر صفاً واحداً على الأقل', 'error');
+  const r = await api('addActivity', { name, max, classes, date: $('actDate').value });
+  if (!r.ok) return r.error !== 'network' && toast(r.error, 'error');
+  $('actName').value = ''; toast('تمت إضافة النشاط', 'success');
+  await loadAll();
+}
+function renderActivities() {
+  const acts = state.data.activities;
+  $('activitiesTable').innerHTML = acts.length ? `<thead><tr><th>#</th><th>النشاط</th><th class="num">الدرجة العظمى</th><th>الصفوف</th><th>التاريخ</th><th>إجراءات</th></tr></thead><tbody>` +
+    acts.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.name)}</td><td class="num">${fmt(a.max)}</td><td>${a.classes === 'الكل' ? 'جميع الصفوف' : esc(a.classes)}</td><td>${esc(a.date)}</td>
+      <td style="white-space:nowrap"><button class="btn secondary small" onclick="editActivity('${esc(a.id)}')">تعديل</button>
+      <button class="btn secondary small" onclick="gotoGrades('${esc(a.id)}')">رصد</button>
+      <button class="btn danger small" onclick="deleteActivity('${esc(a.id)}')">حذف</button></td></tr>`).join('') + '</tbody>'
+    : '<tr><td class="muted">لا توجد أنشطة بعد.</td></tr>';
+}
+async function editActivity(id) {
+  const a = state.data.activities.find(x => x.id === id);
+  const name = prompt('اسم النشاط:', a.name); if (name === null || !name.trim()) return;
+  const max = prompt('الدرجة العظمى:', a.max); if (max === null) return;
+  const classes = prompt('الصفوف (اكتب «الكل» أو الصفوف مفصولة بفاصلة):', a.classes); if (classes === null) return;
+  const r = await api('updateActivity', { id, name, max: Number(max), classes: classes.trim() || 'الكل' });
+  if (r.ok) { toast('تم التعديل', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+}
+async function deleteActivity(id) {
+  const a = state.data.activities.find(x => x.id === id);
+  if (!confirm(`حذف «${a.name}» وكل الدرجات المرصودة له؟`)) return;
+  const r = await api('deleteActivity', { id });
+  if (r.ok) { toast('تم الحذف', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+}
+function gotoGrades(actId) {
+  const a = state.data.activities.find(x => x.id === actId);
+  const cls = classesList().find(c => appliesTo(a, c));
+  if (cls) $('gClass').value = cls;
+  onGradeClassChange(); $('gAct').value = actId;
+  showTab('grades');
+}
+
+// ----- رصد الدرجات -----
+function onGradeClassChange(keep) {
+  if (!state.data) return;
+  if (state.gradeDirty && !keep && !confirm('لديك درجات لم تُحفظ. هل تريد المتابعة دون حفظ؟')) return;
+  const cls = $('gClass').value;
+  const acts = state.data.activities.filter(a => appliesTo(a, cls));
+  fillSelect($('gAct'), acts.map(a => [a.id, `${a.name} (من ${fmt(a.max)})`]), keep);
+  renderGradeSheet();
+}
+function renderGradeSheet() {
+  if (!state.data) return;
+  state.gradeDirty = false; $('dirtyNote').textContent = '';
+  const cls = $('gClass').value, act = state.data.activities.find(a => a.id === $('gAct').value);
+  const studs = state.data.students.filter(s => s.cls === cls).sort((a, b) => sortAr(a.name, b.name));
+  if (!cls || !studs.length) { $('gradeSheet').innerHTML = '<tr><td class="muted">أضف طلاباً لهذا الصف أولاً.</td></tr>'; return; }
+  if (!act) { $('gradeSheet').innerHTML = '<tr><td class="muted">لا يوجد نشاط لهذا الصف. أضف نشاطاً من تبويب «الأنشطة والاختبارات».</td></tr>'; return; }
+  $('gradeSheet').innerHTML = `<thead><tr><th>#</th><th>اسم الطالب</th><th class="num">الدرجة (من ${fmt(act.max)})</th></tr></thead><tbody>` +
+    studs.map((s, i) => {
+      const g = state.data.grades[s.id]?.[act.id];
+      return `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td class="num"><input class="grade-input" data-sid="${esc(s.id)}" data-max="${act.max}" inputmode="decimal" value="${g === undefined ? '' : fmt(g)}"></td></tr>`;
+    }).join('') + '</tbody>';
+  const inputs = [...document.querySelectorAll('.grade-input')];
+  inputs.forEach((inp, i) => {
+    inp.addEventListener('input', () => { validateInput(inp); state.gradeDirty = true; $('dirtyNote').textContent = '● توجد تغييرات غير محفوظة'; });
+    inp.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === 'ArrowDown') { e.preventDefault(); (inputs[i + 1] || inputs[i]).focus(); inputs[i + 1]?.select(); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); inputs[i - 1]?.focus(); inputs[i - 1]?.select(); }
+    });
+    inp.addEventListener('focus', () => inp.select());
+  });
+}
+function toNumber(v) { return Number(String(v).trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace('٫', '.')); }
+function validateInput(inp) {
+  const v = inp.value.trim(), n = toNumber(v), max = Number(inp.dataset.max);
+  const bad = v !== '' && (isNaN(n) || n < 0 || n > max);
+  inp.classList.toggle('bad', bad); return !bad;
+}
+function fillEmpty() {
+  const v = $('fillValue').value; if (v === '') return toast('اكتب الدرجة أولاً', 'error');
+  document.querySelectorAll('.grade-input').forEach(inp => { if (inp.value.trim() === '') { inp.value = v; validateInput(inp); } });
+  state.gradeDirty = true; $('dirtyNote').textContent = '● توجد تغييرات غير محفوظة';
+}
+async function saveGrades() {
+  const actId = $('gAct').value; if (!actId) return;
+  const inputs = [...document.querySelectorAll('.grade-input')];
+  if (!inputs.every(validateInput)) return toast('صحّح الخانات الحمراء أولاً (الدرجة أكبر من العظمى أو غير صحيحة)', 'error');
+  const grades = inputs.map(inp => ({ studentId: inp.dataset.sid, score: inp.value.trim() === '' ? '' : toNumber(inp.value) }));
+  $('saveGradesBtn').disabled = true;
+  const r = await api('saveGrades', { activityId: actId, grades });
+  $('saveGradesBtn').disabled = false;
+  if (!r.ok) return r.error !== 'network' && toast(r.error, 'error');
+  // تحديث النسخة المحلية مباشرة
+  grades.forEach(g => {
+    const m = state.data.grades[g.studentId] = state.data.grades[g.studentId] || {};
+    if (g.score === '') delete m[actId]; else m[actId] = g.score;
+  });
+  state.gradeDirty = false; $('dirtyNote').textContent = '';
+  toast(`تم حفظ ${r.saved} درجة في Google Sheets`, 'success');
+}
+
+// ----- التقارير -----
+function classData(cls) {
+  const acts = state.data.activities.filter(a => appliesTo(a, cls));
+  const studs = state.data.students.filter(s => s.cls === cls).sort((a, b) => sortAr(a.name, b.name));
+  return { acts, studs };
+}
+function classTableHTML(cls) {
+  const { acts, studs } = classData(cls);
+  if (!studs.length) return '<p class="muted">لا يوجد طلاب في هذا الصف.</p>';
+  const head = `<thead><tr><th>#</th><th>اسم الطالب</th>${acts.map(a => `<th class="num">${esc(a.name)}<br><span style="font-weight:400">(${fmt(a.max)})</span></th>`).join('')}<th class="num">المجموع</th></tr></thead>`;
+  const body = studs.map((s, i) => {
+    const g = state.data.grades[s.id] || {};
+    const sum = summarize(acts, g);
+    return `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(s.name)}</td>${acts.map(a => `<td class="num">${g[a.id] === undefined ? '—' : fmt(g[a.id])}</td>`).join('')}
+      <td class="num"><strong>${fmt(sum.got)}/${fmt(sum.max)}</strong></td></tr>`;
+  }).join('');
+  const avgRow = `<tr style="font-weight:800;background:#f7f9f8"><td></td><td>متوسط الصف</td>${acts.map(a => {
+    const vals = studs.map(s => state.data.grades[s.id]?.[a.id]).filter(v => v !== undefined);
+    return `<td class="num">${vals.length ? fmt(vals.reduce((x, y) => x + y, 0) / vals.length) : '—'}</td>`;
+  }).join('')}<td></td></tr>`;
+  return `<div class="table-wrap"><table>${head}<tbody>${body}${avgRow}</tbody></table></div>`;
+}
+function renderClassReport() {
+  if (!state.data) return;
+  const cls = $('rClass').value;
+  $('classReportView').innerHTML = cls ? classTableHTML(cls) : '<p class="muted">لا توجد صفوف بعد.</p>';
+  const studs = classData(cls).studs;
+  fillSelect($('rStudent'), studs.map(s => [s.id, s.name]), true);
+  renderStudentReportView();
+}
+function studentReportParts(id) {
+  const s = state.data.students.find(x => x.id === id); if (!s) return null;
+  return { s, acts: state.data.activities.filter(a => appliesTo(a, s.cls)), grades: state.data.grades[s.id] || {} };
+}
+function renderStudentReportView() {
+  const p = studentReportParts($('rStudent').value);
+  $('studentReportView').innerHTML = p ? `<div class="stats">${statsHTML(summarize(p.acts, p.grades))}</div><div class="table-wrap"><table>${gradesTableHTML(p.acts, p.grades)}</table></div>` : '';
+}
+function printClassReport() {
+  const cls = $('rClass').value; if (!cls) return;
+  printHTML(`<div class="report">${reportHead('تقرير درجات الصف', `الصف: <strong>${esc(cls)}</strong> — عدد الطلاب: ${classData(cls).studs.length}`)}${classTableHTML(cls)}
+    <div class="sign"><span>اسم المعلم وتوقيعه: ..................</span><span>مدير المدرسة: ..................</span></div></div>`);
+}
+function printOneStudent() {
+  const p = studentReportParts($('rStudent').value); if (!p) return;
+  printHTML(individualReportHTML(p.s, p.acts, p.grades));
+}
+function printAllIndividual() {
+  const cls = $('rClass').value; if (!cls) return;
+  const studs = classData(cls).studs; if (!studs.length) return;
+  printHTML(studs.map(s => { const p = studentReportParts(s.id); return individualReportHTML(p.s, p.acts, p.grades); }).join(''));
+}
+function exportCSV() {
+  const cls = $('rClass').value; if (!cls) return;
+  const { acts, studs } = classData(cls);
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
+  const rows = [['اسم الطالب', ...acts.map(a => `${a.name} (${a.max})`), 'المجموع', 'العظمى']];
+  studs.forEach(s => {
+    const g = state.data.grades[s.id] || {}, sum = summarize(acts, g);
+    rows.push([s.name, ...acts.map(a => g[a.id] ?? ''), fmt(sum.got), fmt(sum.max)]);
+  });
+  const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `درجات-${cls.replace(/\//g, '-')}.csv`; a.click();
+}
+
+// ----- الرسائل -----
+function renderMessages() {
+  if (!state.data) return;
+  const all = state.data.messages, f = $('msgFilter').value;
+  const n = all.filter(m => m.status === 'جديدة').length;
+  $('msgBadge').innerHTML = n ? `<span class="badge">${n}</span>` : '';
+  const list = all.filter(m => f === 'all' || (f === 'new' && m.status === 'جديدة') || (f === 'open' && !m.reply));
+  $('messagesList').innerHTML = list.length ? list.map(m => `
+    <div class="msg"><div class="meta"><strong style="color:var(--ink)">${esc(m.name)}</strong><span>الصف ${esc(m.cls)}</span><span>${esc(m.date)}</span>
+      <span class="pill ${m.status === 'جديدة' ? 'new' : m.status === 'تم الرد' ? 'done' : ''}">${esc(m.status)}</span></div>
+      <div style="margin:6px 0">${esc(m.text)}</div>
+      ${m.reply ? `<div class="reply"><strong>ردك:</strong> ${esc(m.reply)}</div>` : ''}
+      <div class="row" style="margin-top:8px"><div style="flex:3 1 220px"><input id="rep-${esc(m.id)}" placeholder="${m.reply ? 'تعديل الرد' : 'اكتب ردك هنا'}"></div>
+      <div class="grow0" style="flex:0 0 auto;display:flex;gap:6px"><button class="btn small" onclick="reply('${esc(m.id)}')">إرسال الرد</button>
+      ${m.status === 'جديدة' ? `<button class="btn secondary small" onclick="markRead('${esc(m.id)}')">تمت القراءة</button>` : ''}</div></div></div>`).join('')
+    : '<p class="muted">لا توجد رسائل.</p>';
+}
+async function reply(id) {
+  const text = $('rep-' + id).value.trim(); if (!text) return toast('اكتب الرد أولاً', 'error');
+  const r = await api('replyMessage', { id, reply: text });
+  if (r.ok) { toast('تم إرسال الرد، وسيظهر للطالب عند دخوله', 'success'); loadAll(); }
+}
+async function markRead(id) {
+  const r = await api('markRead', { id }); if (r.ok) loadAll();
+}
+
+// ----- الإعدادات -----
+async function changePassword() {
+  const r = await api('changePassword', { oldPassword: $('oldPass').value, newPassword: $('newPass').value });
+  if (r.ok) { toast('تم تغيير كلمة المرور', 'success'); $('oldPass').value = ''; $('newPass').value = ''; }
+  else if (r.error !== 'network') toast(r.error, 'error');
+}
+
+// ================= بدء التشغيل =================
+window.addEventListener('beforeunload', e => { if (state.gradeDirty) { e.preventDefault(); e.returnValue = ''; } });
+(async function init() {
+  document.title = 'بوابة الدرجات — ' + SCHOOL_NAME;
+  $('headerSub').textContent = SCHOOL_NAME;
+  const t = store.get('tToken'), p = store.get('stuPin');
+  if (t) { state.token = t; await enterTeacher(); }
+  else if (p) { const r = await api('studentLogin', { password: p }); if (r.ok) { state.studentPin = p; showStudent(r); } else store.del('stuPin'); }
+})();
+</script>
+</body>
+</html>
