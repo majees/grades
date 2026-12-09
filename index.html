@@ -10,6 +10,10 @@
   // ===== ضع هنا رابط تطبيق الويب الذي حصلت عليه من Google Apps Script =====
   const API_URL = 'https://script.google.com/macros/s/AKfycbyI4kbYSDzAMCZuI-ITeKvIOk2WWa5HkhNbkMFBJzr6Mv-qlM5jo4luM1juG6MNhrlh/exec';
   const SCHOOL_NAME = 'مدرسة ضرار بن الخطاب للبنين';
+  // اختياري: ارفع صورة للمدرسة أو شعارها إلى نفس مستودع GitHub واكتب اسم الملف هنا (مثال: 'school.jpg')
+  // إذا تُركت فارغة تظهر الرسومات المرفقة بدلاً منها
+  const SCHOOL_PHOTO = '';
+  const SCHOOL_LOGO = '';
 </script>
 <style>
   :root {
@@ -100,15 +104,104 @@
     .tabs button { padding: 8px 9px; font-size: .9rem; }
     th, td { padding: 6px; }
   }
+
+  /* ===== تصميم محسّن ===== */
+  body { background:
+    radial-gradient(circle at 100% 0, rgba(15,92,77,.10), transparent 40%),
+    radial-gradient(circle at 0 100%, rgba(184,134,43,.10), transparent 35%),
+    #f3f6f4; min-height: 100vh; }
+  header.top { background: linear-gradient(120deg, #0b4a3e, #0f5c4d 55%, #17806a); box-shadow: 0 4px 18px rgba(11,74,62,.25); position: sticky; top: 0; z-index: 30; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; display: inline-flex; border-radius: 12px; background: rgba(255,255,255,.12); padding: 4px; }
+  .logo svg, .logo img { width: 100%; height: 100%; object-fit: contain; }
+  .card { border-radius: 16px; box-shadow: 0 2px 10px rgba(20,40,35,.05); border-color: #e3e9e6; animation: rise .35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .ic { display: inline-flex; line-height: 0; }
+  .hero-art svg, .banner-art svg, .logo svg { direction: ltr; }
+  .kicker { display: inline-block; font-family: Arial, sans-serif; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); direction: ltr; unicode-bidi: isolate; }
+  /* واجهة الدخول */
+  .login-wrap { max-width: 980px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: stretch; margin: 26px auto; }
+  .hero { background: linear-gradient(160deg, #ffffff, #e9f3ef); border: 1px solid #dce8e3; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; animation: rise .4s ease both; }
+  .hero-art svg, .hero-art img { width: 100%; max-height: 260px; display: block; border-radius: 14px; object-fit: cover; }
+  .hero-art svg { animation: float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-6px); } }
+  .hero-text h2 { margin: 6px 0 4px; color: var(--brand); font-size: 1.45rem; font-weight: 800; }
+  .hero-text p { margin: 0 0 10px; color: var(--muted); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; justify-content: flex-end; }
+  .chips span { font-family: Arial, sans-serif; font-size: .8rem; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: #fff; border: 1px solid #d5e3dd; color: var(--brand); transition: transform .2s; }
+  .chips span:nth-child(2) { color: #c8413b; } .chips span:nth-child(3) { color: #2f7fbf; } .chips span:nth-child(4) { color: #b8862b; }
+  .chips span:hover { transform: translateY(-2px) rotate(-2deg); }
+  .login-card-box { align-self: center; padding: 24px; }
+  .seg { display: flex; background: #edf2f0; border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 18px; }
+  .seg button { flex: 1; border: 0; background: none; padding: 10px; border-radius: 9px; cursor: pointer; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; overflow: hidden; transition: background .25s, color .25s, box-shadow .25s; }
+  .seg button.active { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .seg button:hover:not(.active) { color: var(--brand); }
+  /* لافتات */
+  .banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: linear-gradient(120deg, #0f5c4d, #1b8a72); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 16px; overflow: hidden; position: relative; animation: rise .35s ease both; }
+  .banner::after { content: 'A  B  C  D  E'; position: absolute; left: 18%; bottom: -14px; font: 800 64px Arial, sans-serif; color: rgba(255,255,255,.06); letter-spacing: .1em; direction: ltr; pointer-events: none; }
+  .banner h2 { margin: 2px 0; font-size: 1.35rem; font-weight: 800; color: #fff; }
+  .banner .kicker { color: #f4c95d; }
+  .banner-art { width: 170px; flex: 0 0 auto; }
+  .banner-art svg { width: 100%; display: block; animation: float 6s ease-in-out infinite; }
+  /* التبويبات */
+  #teacherTabs { border: 0; gap: 6px; background: #fff; border: 1px solid #e3e9e6; border-radius: 14px; padding: 6px; }
+  #teacherTabs button { border-radius: 10px; border-bottom: 0; margin: 0; display: inline-flex; align-items: center; gap: 6px; position: relative; overflow: hidden; transition: background .2s, color .2s, transform .15s; }
+  #teacherTabs button:hover { background: var(--brand-2); color: var(--brand); }
+  #teacherTabs button.active { background: var(--brand); color: #fff; box-shadow: 0 3px 10px rgba(15,92,77,.3); }
+  /* الأزرار التفاعلية */
+  .btn { position: relative; overflow: hidden; border-radius: 10px; transition: transform .15s ease, box-shadow .2s ease, background .2s, color .2s; box-shadow: 0 2px 6px rgba(15,92,77,.18); }
+  .btn:hover { filter: none; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,92,77,.28); background: #0c4f42; }
+  .btn.secondary:hover { background: var(--brand-2); color: var(--brand); }
+  .btn.danger:hover { background: #fdecea; color: var(--danger); box-shadow: 0 6px 14px rgba(179,38,30,.18); }
+  .btn:active { transform: translateY(0) scale(.96); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+  .btn:focus-visible, .seg button:focus-visible, #teacherTabs button:focus-visible { outline: 3px solid #f4c95d; outline-offset: 2px; }
+  .btn.big { padding: 12px 16px; font-size: 1.05rem; }
+  .btn.ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; box-shadow: none; }
+  .btn.ghost:hover { background: rgba(255,255,255,.22); }
+  .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .25; transform: scale(0); animation: rip .6s ease-out; pointer-events: none; }
+  .btn:not(.secondary):not(.danger):not(.ghost) .ripple { background: #fff; }
+  @keyframes rip { to { transform: scale(2.6); opacity: 0; } }
+  .btn.busy { color: transparent !important; pointer-events: none; }
+  .btn.busy > * { visibility: hidden; }
+  .btn.busy::after { content: ''; position: absolute; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  .btn.secondary.busy::after, .btn.danger.busy::after { border-color: rgba(15,92,77,.25); border-top-color: var(--brand); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  /* إحصاءات وجداول */
+  .stat { display: flex; align-items: center; gap: 12px; background: linear-gradient(150deg, #f2f8f6, #e6f1ed); border: 1px solid #dce9e4; transition: transform .2s, box-shadow .2s; }
+  .stat:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,92,77,.1); }
+  .stat-ic { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--brand); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .stat:nth-child(2) .stat-ic { color: var(--ok); } .stat:nth-child(3) .stat-ic { color: var(--accent); }
+  .score { display: inline-block; min-width: 42px; padding: 2px 10px; border-radius: 99px; background: var(--brand-2); color: var(--brand); font-weight: 800; }
+  table { border-radius: 12px; overflow: hidden; }
+  tbody tr { transition: background .15s; }
+  tbody tr:hover { background: #f4faf7; }
+  input, select, textarea { border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
+  input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(15,92,77,.15); }
+  .checks label { transition: background .2s, border-color .2s; }
+  .checks label:hover { background: var(--brand-2); border-color: #bcd6cd; }
+  .msg { transition: box-shadow .2s; } .msg:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
+  #toast { border-radius: 12px; animation: rise .25s ease both; }
+  @media (max-width: 820px) {
+    .login-wrap { grid-template-columns: 1fr; margin-top: 14px; }
+    .login-card-box { order: -1; }
+    .hero-art svg { max-height: 190px; }
+    .banner-art { width: 110px; }
+  }
+  @media (max-width: 520px) { .banner-art { display: none; } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+  @media print { .report .stat-ic { display: none; } .score { background: none; padding: 0; } }
 </style>
 </head>
 <body>
 <header class="top">
-  <div>
-    <h1 id="schoolTitle">بوابة الدرجات</h1>
-    <div class="sub" id="headerSub">مدرسة ضرار بن الخطاب للبنين</div>
+  <div class="brand">
+    <span class="logo" id="logoBox"></span>
+    <div>
+      <h1 id="schoolTitle">بوابة الدرجات</h1>
+      <div class="sub" id="headerSub">مدرسة ضرار بن الخطاب للبنين</div>
+    </div>
   </div>
-  <button id="logoutBtn" class="btn secondary small hidden" onclick="logout()">تسجيل الخروج</button>
+  <button id="logoutBtn" class="btn ghost small hidden" onclick="logout()"><span class="ic" data-ic="logout"></span>تسجيل الخروج</button>
 </header>
 <div id="loader" class="hidden"></div>
 <div id="toast" class="hidden"></div>
@@ -116,30 +209,43 @@
 <main>
   <!-- ========== صفحة الدخول ========== -->
   <section id="loginView" class="login-wrap">
-    <div class="card">
-      <div class="tabs" role="tablist">
-        <button class="active" data-login="student" onclick="switchLogin('student')">دخول الطالب / ولي الأمر</button>
-        <button data-login="teacher" onclick="switchLogin('teacher')">دخول المعلم</button>
+    <div class="hero">
+      <div class="hero-art" id="heroArt"></div>
+      <div class="hero-text">
+        <span class="kicker">English Language · Grade Portal</span>
+        <h2>أهلاً بكم في بوابة الدرجات</h2>
+        <p>تابع درجات الأنشطة والاختبارات وتواصل مع المعلم بسهولة، من الحاسوب أو الهاتف.</p>
+        <div class="chips"><span>Reading</span><span>Writing</span><span>Listening</span><span>Speaking</span></div>
+      </div>
+    </div>
+    <div class="card login-card-box">
+      <div class="seg" role="tablist">
+        <button class="active" data-login="student" onclick="switchLogin('student')"><span class="ic" data-ic="student"></span>الطالب / ولي الأمر</button>
+        <button data-login="teacher" onclick="switchLogin('teacher')"><span class="ic" data-ic="teacher"></span>المعلم</button>
       </div>
       <form id="studentLoginForm" onsubmit="studentLogin(event)">
         <label for="studentPin">الرقم السري للطالب</label>
         <input id="studentPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="••••••" required>
         <p class="hint">أدخل الرقم السري المكتوب في البطاقة التي استلمتها من المعلم.</p>
-        <button class="btn" style="width:100%;margin-top:8px">دخول</button>
+        <button class="btn big" style="width:100%;margin-top:8px"><span class="ic" data-ic="login"></span>دخول</button>
       </form>
       <form id="teacherLoginForm" class="hidden" onsubmit="teacherLogin(event)">
         <label for="teacherPass">كلمة مرور المعلم</label>
         <input id="teacherPass" type="password" autocomplete="current-password" required>
-        <button class="btn" style="width:100%;margin-top:12px">دخول</button>
+        <button class="btn big" style="width:100%;margin-top:12px"><span class="ic" data-ic="login"></span>دخول</button>
       </form>
     </div>
   </section>
 
   <!-- ========== صفحة الطالب ========== -->
   <section id="studentView" class="hidden">
-    <div class="card">
-      <h2 id="stuName"></h2>
-      <div class="muted" id="stuClass"></div>
+    <div class="banner">
+      <div>
+        <span class="kicker">Welcome!</span>
+        <h2 id="stuName"></h2>
+        <div id="stuClass"></div>
+      </div>
+      <div class="banner-art" id="bannerArt"></div>
     </div>
     <div class="card">
       <div class="row" style="align-items:center;margin-bottom:10px">
@@ -163,13 +269,21 @@
 
   <!-- ========== صفحة المعلم ========== -->
   <section id="teacherView" class="hidden">
+    <div class="banner teacher">
+      <div>
+        <span class="kicker">Teacher Dashboard</span>
+        <h2>لوحة المعلم</h2>
+        <div id="teacherSummary">إدارة الطلاب والأنشطة والدرجات والتقارير</div>
+      </div>
+      <div class="banner-art" id="teacherArt"></div>
+    </div>
     <div class="tabs" id="teacherTabs">
-      <button class="active" data-tab="students" onclick="showTab('students')">الطلاب</button>
-      <button data-tab="activities" onclick="showTab('activities')">الأنشطة والاختبارات</button>
-      <button data-tab="grades" onclick="showTab('grades')">رصد الدرجات</button>
-      <button data-tab="reports" onclick="showTab('reports')">التقارير</button>
-      <button data-tab="messages" onclick="showTab('messages')">الرسائل <span id="msgBadge"></span></button>
-      <button data-tab="settings" onclick="showTab('settings')">الإعدادات</button>
+      <button class="active" data-tab="students" onclick="showTab('students')"><span class="ic" data-ic="users"></span>الطلاب</button>
+      <button data-tab="activities" onclick="showTab('activities')"><span class="ic" data-ic="list"></span>الأنشطة والاختبارات</button>
+      <button data-tab="grades" onclick="showTab('grades')"><span class="ic" data-ic="pencil"></span>رصد الدرجات</button>
+      <button data-tab="reports" onclick="showTab('reports')"><span class="ic" data-ic="report"></span>التقارير</button>
+      <button data-tab="messages" onclick="showTab('messages')"><span class="ic" data-ic="mail"></span>الرسائل <span id="msgBadge"></span></button>
+      <button data-tab="settings" onclick="showTab('settings')"><span class="ic" data-ic="gear"></span>الإعدادات</button>
     </div>
 
     <!-- الطلاب -->
@@ -307,7 +421,23 @@ function toast(msg, type = '') {
   toastTimer = setTimeout(() => t.className = 'hidden', 3500);
 }
 let pending = 0;
+let lastBtn = null;
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.btn, .tabs button, .seg button');
+  if (!b) return;
+  lastBtn = b.classList.contains('btn') ? b : null;
+  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
+  const w = document.createElement('span'); w.className = 'ripple';
+  w.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+  b.appendChild(w); setTimeout(() => w.remove(), 600);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.form) lastBtn = e.target.form.querySelector('.btn'); });
 async function api(action, payload = {}) {
+  const btn = lastBtn; lastBtn = null;
+  if (btn) btn.classList.add('busy');
+  try { return await apiCall(action, payload); } finally { if (btn) btn.classList.remove('busy'); }
+}
+async function apiCall(action, payload) {
   if (!API_URL || API_URL.indexOf('http') !== 0) { toast('لم يُضبط رابط الخادم API_URL في ملف index.html', 'error'); throw new Error('no api'); }
   pending++; $('loader').classList.remove('hidden');
   try {
@@ -335,6 +465,72 @@ function sortAr(a, b) { return String(a).localeCompare(String(b), 'ar'); }
 function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
 
 const state = { token: null, data: null, student: null, studentPin: null, gradeDirty: false };
+
+// ================= الأيقونات والرسومات =================
+const svgI = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const ICONS = {
+  users: svgI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/>'),
+  list: svgI('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
+  pencil: svgI('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/>'),
+  report: svgI('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>'),
+  mail: svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>'),
+  gear: svgI('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
+  logout: svgI('<path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>'),
+  login: svgI('<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4"/><path d="M14 8l4 4-4 4M18 12H8"/>'),
+  student: svgI('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),
+  teacher: svgI('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 20h10M12 16v4M7 9h6M7 12h4"/>'),
+  check: svgI('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>'),
+  clock: svgI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
+};
+// رسم توضيحي أصلي: مبنى المدرسة مع كتب وحروف إنجليزية
+const ART_SCHOOL = `<svg viewBox="0 0 360 250" role="img" aria-label="رسم للمدرسة واللغة الإنجليزية">
+  <circle cx="290" cy="58" r="30" fill="#f4c95d" opacity=".9"/>
+  <ellipse cx="180" cy="232" rx="170" ry="14" fill="#0f5c4d" opacity=".12"/>
+  <rect x="70" y="100" width="190" height="125" rx="4" fill="#fff" stroke="#0f5c4d" stroke-width="3"/>
+  <path d="M58 104L165 46l107 58z" fill="#0f5c4d"/>
+  <circle cx="165" cy="82" r="13" fill="#fff"/><path d="M165 74v8l5 4" stroke="#0f5c4d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <line x1="165" y1="46" x2="165" y2="16" stroke="#0f5c4d" stroke-width="3"/>
+  <path d="M165 16h30l-7 8 7 8h-30z" fill="#c8413b"/>
+  <rect x="146" y="168" width="38" height="57" rx="19" fill="#b8862b"/>
+  <g fill="#cfe5de" stroke="#0f5c4d" stroke-width="2">
+    <rect x="88" y="120" width="34" height="28" rx="3"/><rect x="208" y="120" width="34" height="28" rx="3"/>
+    <rect x="88" y="168" width="34" height="28" rx="3"/><rect x="208" y="168" width="34" height="28" rx="3"/>
+  </g>
+  <g font-family="Arial, sans-serif" font-weight="800" font-size="22" text-anchor="middle">
+    <rect x="8" y="160" width="40" height="40" rx="8" fill="#c8413b" transform="rotate(-8 28 180)"/><text x="28" y="188" fill="#fff" transform="rotate(-8 28 180)">A</text>
+    <rect x="20" y="112" width="36" height="36" rx="8" fill="#2f7fbf" transform="rotate(6 38 130)"/><text x="38" y="138" fill="#fff" transform="rotate(6 38 130)">B</text>
+    <rect x="12" y="200" width="34" height="34" rx="8" fill="#e09b2d"/><text x="29" y="225" fill="#fff">C</text>
+  </g>
+  <g transform="translate(272 168)">
+    <rect x="0" y="40" width="74" height="14" rx="3" fill="#2f7fbf"/><rect x="6" y="26" width="64" height="14" rx="3" fill="#c8413b"/><rect x="2" y="12" width="70" height="14" rx="3" fill="#0f5c4d"/>
+    <path d="M12 12v-8M18 12v-8" stroke="#e09b2d" stroke-width="3"/>
+  </g>
+  <g transform="translate(262 92)">
+    <path d="M0 0h84a10 10 0 0110 10v28a10 10 0 01-10 10H30l-14 13 3-13H10A10 10 0 010 38V10A10 10 0 0110 0z" fill="#fff" stroke="#0f5c4d" stroke-width="2.5" transform="translate(-6 0)"/>
+    <text x="41" y="31" font-family="Arial, sans-serif" font-weight="800" font-size="19" fill="#0f5c4d" text-anchor="middle">Hello!</text>
+  </g>
+</svg>`;
+// كتاب مفتوح مع قلم وحروف
+const ART_BOOK = `<svg viewBox="0 0 220 140" role="img" aria-label="كتاب مفتوح">
+  <ellipse cx="110" cy="128" rx="95" ry="8" fill="#000" opacity=".12"/>
+  <path d="M110 30C88 18 52 16 22 24v92c30-8 66-6 88 6z" fill="#fff"/>
+  <path d="M110 30c22-12 58-14 88-6v92c-30-8-66-6-88 6z" fill="#fdf6e7"/>
+  <path d="M110 30v92" stroke="#b8862b" stroke-width="3"/>
+  <g stroke="#cfd8d4" stroke-width="3" stroke-linecap="round"><path d="M38 52h52M38 66h52M38 80h40M130 52h52M130 66h52M130 80h40"/></g>
+  <text x="64" y="104" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#c8413b" text-anchor="middle">ABC</text>
+  <text x="156" y="104" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#2f7fbf" text-anchor="middle">abc</text>
+  <g transform="rotate(35 190 30)"><rect x="182" y="-6" width="14" height="62" rx="3" fill="#e09b2d"/><path d="M182 56l7 14 7-14z" fill="#f5d9a8"/><rect x="182" y="-6" width="14" height="9" fill="#c8413b"/></g>
+  <text x="26" y="20" font-size="18" fill="#f4c95d">★</text><text x="190" y="128" font-size="14" fill="#f4c95d">★</text>
+</svg>`;
+// شعار عام للبوابة (ليس شعار المدرسة الرسمي)
+const ART_LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l17 7v12c0 11-7.5 18-17 21C14.5 41 7 34 7 23V11z" fill="#fff"/><path d="M15 18c3-1.6 6.5-1.6 9 0v13c-2.5-1.6-6-1.6-9 0zM33 18c-3-1.6-6.5-1.6-9 0v13c2.5-1.6 6-1.6 9 0z" fill="#0f5c4d"/><text x="24" y="15" font-family="Arial" font-size="7" font-weight="800" fill="#b8862b" text-anchor="middle">A·B·C</text></svg>`;
+function paintArt() {
+  $('heroArt').innerHTML = SCHOOL_PHOTO ? `<img src="${esc(SCHOOL_PHOTO)}" alt="${esc(SCHOOL_NAME)}">` : ART_SCHOOL;
+  $('logoBox').innerHTML = SCHOOL_LOGO ? `<img src="${esc(SCHOOL_LOGO)}" alt="">` : ART_LOGO;
+  $('bannerArt').innerHTML = ART_BOOK;
+  $('teacherArt').innerHTML = ART_BOOK;
+  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ICONS[el.dataset.ic] || '');
+}
 
 // ================= الدخول =================
 function switchLogin(which) {
@@ -408,18 +604,17 @@ function summarize(acts, grades) {
 }
 function statsHTML(s) {
   return `
-    <div class="stat"><div class="v">${fmt(s.got)} / ${fmt(s.max)}</div><div class="l">مجموع الدرجات المرصودة</div></div>
-    <div class="stat"><div class="v">${s.done} / ${s.total}</div><div class="l">الأنشطة المرصودة</div></div>`;
+    <div class="stat"><span class="stat-ic">${ICONS.list}</span><div><div class="v">${s.total}</div><div class="l">عدد الأنشطة والاختبارات</div></div></div>
+    <div class="stat"><span class="stat-ic">${ICONS.check}</span><div><div class="v">${s.done}</div><div class="l">الأنشطة المرصودة</div></div></div>
+    <div class="stat"><span class="stat-ic">${ICONS.clock}</span><div><div class="v">${s.total - s.done}</div><div class="l">بانتظار الرصد</div></div></div>`;
 }
 function gradesTableHTML(acts, grades) {
   if (!acts.length) return '<tr><td class="muted">لا توجد أنشطة بعد.</td></tr>';
-  const s = summarize(acts, grades);
   return `<thead><tr><th>#</th><th>النشاط / الاختبار</th><th>التاريخ</th><th class="num">الدرجة</th><th class="num">من</th></tr></thead><tbody>` +
     acts.map((a, i) => {
       const g = grades[a.id];
-      return `<tr><td>${i + 1}</td><td>${esc(a.name)}</td><td dir="ltr" style="text-align:right">${esc(a.date)}</td><td class="num"><strong>${g === undefined ? '<span class="muted">لم تُرصد</span>' : fmt(g)}</strong></td><td class="num">${fmt(a.max)}</td></tr>`;
-    }).join('') +
-    `<tr style="font-weight:800;background:#f7f9f8"><td></td><td>المجموع</td><td></td><td class="num">${fmt(s.got)}</td><td class="num">${fmt(s.max)}</td></tr></tbody>`;
+      return `<tr><td>${i + 1}</td><td>${esc(a.name)}</td><td dir="ltr" style="text-align:right">${esc(a.date)}</td><td class="num">${g === undefined ? '<span class="pill">لم تُرصد</span>' : `<span class="score">${fmt(g)}</span>`}</td><td class="num">${fmt(a.max)}</td></tr>`;
+    }).join('') + '</tbody>';
 }
 function reportHead(title, sub) {
   return `<div class="report-head"><div><h2>${esc(title)}</h2><div>${sub}</div></div><div style="text-align:left"><strong>${esc(SCHOOL_NAME)}</strong><div class="muted">تاريخ الطباعة: <span dir="ltr">${today()}</span></div></div></div>`;
@@ -660,17 +855,15 @@ function classData(cls) {
 function classTableHTML(cls) {
   const { acts, studs } = classData(cls);
   if (!studs.length) return '<p class="muted">لا يوجد طلاب في هذا الصف.</p>';
-  const head = `<thead><tr><th>#</th><th>اسم الطالب</th>${acts.map(a => `<th class="num">${esc(a.name)}<br><span style="font-weight:400">(${fmt(a.max)})</span></th>`).join('')}<th class="num">المجموع</th></tr></thead>`;
+  const head = `<thead><tr><th>#</th><th>اسم الطالب</th>${acts.map(a => `<th class="num">${esc(a.name)}<br><span style="font-weight:400">(${fmt(a.max)})</span></th>`).join('')}</tr></thead>`;
   const body = studs.map((s, i) => {
     const g = state.data.grades[s.id] || {};
-    const sum = summarize(acts, g);
-    return `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(s.name)}</td>${acts.map(a => `<td class="num">${g[a.id] === undefined ? '—' : fmt(g[a.id])}</td>`).join('')}
-      <td class="num"><strong>${fmt(sum.got)}/${fmt(sum.max)}</strong></td></tr>`;
+    return `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(s.name)}</td>${acts.map(a => `<td class="num">${g[a.id] === undefined ? '—' : fmt(g[a.id])}</td>`).join('')}</tr>`;
   }).join('');
   const avgRow = `<tr style="font-weight:800;background:#f7f9f8"><td></td><td>متوسط الصف</td>${acts.map(a => {
     const vals = studs.map(s => state.data.grades[s.id]?.[a.id]).filter(v => v !== undefined);
     return `<td class="num">${vals.length ? fmt(vals.reduce((x, y) => x + y, 0) / vals.length) : '—'}</td>`;
-  }).join('')}<td></td></tr>`;
+  }).join('')}</tr>`;
   return `<div class="table-wrap"><table>${head}<tbody>${body}${avgRow}</tbody></table></div>`;
 }
 function renderClassReport() {
@@ -707,10 +900,10 @@ function exportCSV() {
   const cls = $('rClass').value; if (!cls) return;
   const { acts, studs } = classData(cls);
   const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [['اسم الطالب', ...acts.map(a => `${a.name} (${a.max})`), 'المجموع', 'العظمى']];
+  const rows = [['اسم الطالب', ...acts.map(a => `${a.name} (${a.max})`)]];
   studs.forEach(s => {
-    const g = state.data.grades[s.id] || {}, sum = summarize(acts, g);
-    rows.push([s.name, ...acts.map(a => g[a.id] ?? ''), fmt(sum.got), fmt(sum.max)]);
+    const g = state.data.grades[s.id] || {};
+    rows.push([s.name, ...acts.map(a => g[a.id] ?? '')]);
   });
   const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `درجات-${cls.replace(/\//g, '-')}.csv`; a.click();
@@ -752,6 +945,7 @@ async function changePassword() {
 // ================= بدء التشغيل =================
 window.addEventListener('beforeunload', e => { if (state.gradeDirty) { e.preventDefault(); e.returnValue = ''; } });
 (async function init() {
+  paintArt();
   document.title = 'بوابة الدرجات — ' + SCHOOL_NAME;
   $('headerSub').textContent = SCHOOL_NAME;
   const t = store.get('tToken'), p = store.get('stuPin');
