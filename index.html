@@ -4,11 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بوابة الدرجات — مدرسة ضرار بن الخطاب للبنين</title>
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>
   // ===== ضع هنا رابط تطبيق الويب الذي حصلت عليه من Google Apps Script =====
-  const API_URL = 'https://script.google.com/macros/s/AKfycbyI4kbYSDzAMCZuI-ITeKvIOk2WWa5HkhNbkMFBJzr6Mv-qlM5jo4luM1juG6MNhrlh/exec';
+  const API_URL = 'https://script.google.com/macros/s/AKfycbx7AKKDBQefpjoczrSYILYshnUPNInXfWL48JCTR_czmWKbCPDtPfyI8yrJg60RIxjj/exec';
   const SCHOOL_NAME = 'مدرسة ضرار بن الخطاب للبنين';
   // اختياري: ارفع صورة للمدرسة أو شعارها إلى نفس مستودع GitHub واكتب اسم الملف هنا (مثال: 'school.jpg')
   // إذا تُركت فارغة تظهر الرسومات المرفقة بدلاً منها
@@ -552,12 +554,12 @@ async function teacherLogin(e) {
   if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
   state.token = r.token; store.set('tToken', r.token);
   $('teacherPass').value = '';
-  await enterTeacher();
+  enterTeacher(r.data);
 }
 function logout(silent) {
   if (state.token && !silent) api('logout');
   state.token = null; state.student = null; state.studentPin = null; state.data = null;
-  store.del('tToken'); store.del('stuPin');
+  store.del('tToken'); store.del('stuPin'); store.del('tData');
   ['studentView', 'teacherView'].forEach(id => $(id).classList.add('hidden'));
   $('loginView').classList.remove('hidden'); $('logoutBtn').classList.add('hidden');
   $('studentPin').value = ''; switchLogin('student');
@@ -588,7 +590,7 @@ async function sendStudentMessage(e) {
   const r = await api('studentMessage', { password: state.studentPin, message: text });
   if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
   $('stuMsg').value = ''; toast('تم إرسال رسالتك إلى المعلم', 'success');
-  refreshStudent();
+  showStudent(r);
 }
 function printStudentSelf() {
   const r = state.student;
@@ -632,16 +634,27 @@ function printHTML(html) {
 }
 
 // ================= صفحة المعلم =================
-async function enterTeacher() {
+async function enterTeacher(data) {
   $('loginView').classList.add('hidden'); $('teacherView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
   $('actDate').value = today();
+  if (data) return setData(data);
+  // عرض آخر نسخة محفوظة في المتصفح فوراً، ثم تحديثها من الخادم في الخلفية
+  const cached = store.get('tData');
+  if (cached) { try { setData(JSON.parse(cached)); } catch (e) {} }
   await loadAll();
 }
+function setData(d) {
+  if (!d) return;
+  state.data = d;
+  store.set('tData', JSON.stringify(d));
+  renderAllTeacher();
+}
+// بعد أي عملية: يستخدم البيانات المحدّثة القادمة في نفس الرد
+function refreshFrom(r) { if (r && r.data) setData(r.data); else loadAll(); }
 async function loadAll() {
   const r = await api('getAll');
   if (!r.ok) { if (r.error !== 'network' && r.auth !== false) toast(r.error, 'error'); return; }
-  state.data = r;
-  renderAllTeacher();
+  setData(r);
 }
 function classesList() { return (state.data?.classes || []).slice().sort(sortAr); }
 function fillSelect(sel, items, keep, placeholder) {
@@ -685,7 +698,7 @@ async function addStudents() {
   if (!r.ok) return r.error !== 'network' && toast(r.error, 'error');
   toast(`تمت إضافة ${r.added} طالب${r.skipped ? ` (تم تجاهل ${r.skipped} مكرر)` : ''}`, 'success');
   $('newNames').value = '';
-  await loadAll();
+  refreshFrom(r);
 }
 function filteredStudents() {
   const cls = $('stuFilter').value, q = $('stuSearch').value.trim();
@@ -709,23 +722,23 @@ async function editStudent(id) {
   const name = prompt('اسم الطالب:', s.name); if (name === null || !name.trim()) return;
   const cls = prompt('الصف:', s.cls); if (cls === null || !cls.trim()) return;
   const r = await api('updateStudent', { id, name, cls });
-  if (r.ok) { toast('تم التعديل', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+  if (r.ok) { toast('تم التعديل', 'success'); refreshFrom(r); } else if (r.error !== 'network') toast(r.error, 'error');
 }
 async function deleteStudent(id) {
   const s = state.data.students.find(x => x.id === id);
   if (!confirm(`حذف الطالب «${s.name}» وكل درجاته؟`)) return;
   const r = await api('deleteStudent', { id });
-  if (r.ok) { toast('تم الحذف', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+  if (r.ok) { toast('تم الحذف', 'success'); refreshFrom(r); } else if (r.error !== 'network') toast(r.error, 'error');
 }
 async function resetPw(id) {
   const s = state.data.students.find(x => x.id === id);
   if (!confirm(`إنشاء رقم سري جديد للطالب «${s.name}»؟ سيتوقف الرقم القديم عن العمل.`)) return;
   const r = await api('generatePasswords', { studentId: id });
-  if (r.ok) { toast('تم إنشاء رقم سري جديد', 'success'); loadAll(); }
+  if (r.ok) { toast('تم إنشاء رقم سري جديد', 'success'); refreshFrom(r); }
 }
 async function generateMissing() {
   const r = await api('generatePasswords', {});
-  if (r.ok) { toast(r.generated ? `تم توليد ${r.generated} رقم سري` : 'كل الطلاب لديهم أرقام سرية', 'success'); loadAll(); }
+  if (r.ok) { toast(r.generated ? `تم توليد ${r.generated} رقم سري` : 'كل الطلاب لديهم أرقام سرية', 'success'); refreshFrom(r); }
 }
 function printLoginCards() {
   const list = filteredStudents().filter(s => s.password);
@@ -753,7 +766,7 @@ async function addActivity() {
   const r = await api('addActivity', { name, max, classes, date: $('actDate').value });
   if (!r.ok) return r.error !== 'network' && toast(r.error, 'error');
   $('actName').value = ''; toast('تمت إضافة النشاط', 'success');
-  await loadAll();
+  refreshFrom(r);
 }
 function renderActivities() {
   const acts = state.data.activities;
@@ -770,13 +783,13 @@ async function editActivity(id) {
   const max = prompt('الدرجة العظمى:', a.max); if (max === null) return;
   const classes = prompt('الصفوف (اكتب «الكل» أو الصفوف مفصولة بفاصلة):', a.classes); if (classes === null) return;
   const r = await api('updateActivity', { id, name, max: Number(max), classes: classes.trim() || 'الكل' });
-  if (r.ok) { toast('تم التعديل', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+  if (r.ok) { toast('تم التعديل', 'success'); refreshFrom(r); } else if (r.error !== 'network') toast(r.error, 'error');
 }
 async function deleteActivity(id) {
   const a = state.data.activities.find(x => x.id === id);
   if (!confirm(`حذف «${a.name}» وكل الدرجات المرصودة له؟`)) return;
   const r = await api('deleteActivity', { id });
-  if (r.ok) { toast('تم الحذف', 'success'); loadAll(); } else if (r.error !== 'network') toast(r.error, 'error');
+  if (r.ok) { toast('تم الحذف', 'success'); refreshFrom(r); } else if (r.error !== 'network') toast(r.error, 'error');
 }
 function gotoGrades(actId) {
   const a = state.data.activities.find(x => x.id === actId);
@@ -842,6 +855,7 @@ async function saveGrades() {
     const m = state.data.grades[g.studentId] = state.data.grades[g.studentId] || {};
     if (g.score === '') delete m[actId]; else m[actId] = g.score;
   });
+  store.set('tData', JSON.stringify(state.data));
   state.gradeDirty = false; $('dirtyNote').textContent = '';
   toast(`تم حفظ ${r.saved} درجة في Google Sheets`, 'success');
 }
@@ -929,10 +943,10 @@ function renderMessages() {
 async function reply(id) {
   const text = $('rep-' + id).value.trim(); if (!text) return toast('اكتب الرد أولاً', 'error');
   const r = await api('replyMessage', { id, reply: text });
-  if (r.ok) { toast('تم إرسال الرد، وسيظهر للطالب عند دخوله', 'success'); loadAll(); }
+  if (r.ok) { toast('تم إرسال الرد، وسيظهر للطالب عند دخوله', 'success'); refreshFrom(r); }
 }
 async function markRead(id) {
-  const r = await api('markRead', { id }); if (r.ok) loadAll();
+  const r = await api('markRead', { id }); if (r.ok) refreshFrom(r);
 }
 
 // ----- الإعدادات -----
@@ -955,4 +969,3 @@ window.addEventListener('beforeunload', e => { if (state.gradeDirty) { e.prevent
 </script>
 </body>
 </html>
- 
