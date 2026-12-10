@@ -4,13 +4,19 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>بوابة الدرجات — مدرسة ضرار بن الخطاب للبنين</title>
-<link rel="preconnect" href="https://script.google.com">
-<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script>
-  // ===== ضع هنا رابط تطبيق الويب الذي حصلت عليه من Google Apps Script =====
-  const API_URL = 'https://script.google.com/macros/s/AKfycbx7AKKDBQefpjoczrSYILYshnUPNInXfWL48JCTR_czmWKbCPDtPfyI8yrJg60RIxjj/exec';
+  // ===== الصق هنا إعدادات مشروعك من Firebase (Project settings ← Your apps ← Config) =====
+  window.FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyCWQAPEIyVMiQvwsTsjl3dQA4_ueswk-lc',
+    authDomain: 'dirar-grades.firebaseapp.com',
+    projectId: 'dirar-grades',
+    appId: '1:1003090635059:web:178c24af3b0214c156b646'
+  };
   const SCHOOL_NAME = 'مدرسة ضرار بن الخطاب للبنين';
   // اختياري: ارفع صورة للمدرسة أو شعارها إلى نفس مستودع GitHub واكتب اسم الملف هنا (مثال: 'school.jpg')
   // إذا تُركت فارغة تظهر الرسومات المرفقة بدلاً منها
@@ -107,6 +113,7 @@
     th, td { padding: 6px; }
   }
 
+  .setup-warn { background: #fff4e0; border: 1px solid #f0d199; color: #7a5410; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: .92rem; }
   /* ===== تصميم محسّن ===== */
   body { background:
     radial-gradient(circle at 100% 0, rgba(15,92,77,.10), transparent 40%),
@@ -140,7 +147,7 @@
   .seg button:hover:not(.active) { color: var(--brand); }
   /* لافتات */
   .banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: linear-gradient(120deg, #0f5c4d, #1b8a72); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 16px; overflow: hidden; position: relative; animation: rise .35s ease both; }
-  .banner::after { content: 'A  B  C  D  E'; position: absolute; left: 18%; bottom: -14px; font: 800 64px Arial, sans-serif; color: rgba(255,255,255,.06); letter-spacing: .1em; direction: ltr; pointer-events: none; }
+  .banner::after { content: 'A  B  C  D  E'; position: absolute; left: 18%; bottom: -14px; font: 800 64px Arial, sans-serif; color: rgba(255,255,255,.06); letter-spacing: .1em; direction: ltr; pointer-events: none; white-space: nowrap; }
   .banner h2 { margin: 2px 0; font-size: 1.35rem; font-weight: 800; color: #fff; }
   .banner .kicker { color: #f4c95d; }
   .banner-art { width: 170px; flex: 0 0 auto; }
@@ -221,6 +228,7 @@
       </div>
     </div>
     <div class="card login-card-box">
+      <div id="setupWarn" class="setup-warn hidden">لم تُضبط إعدادات Firebase بعد في ملف index.html (راجع الدليل).</div>
       <div class="seg" role="tablist">
         <button class="active" data-login="student" onclick="switchLogin('student')"><span class="ic" data-ic="student"></span>الطالب / ولي الأمر</button>
         <button data-login="teacher" onclick="switchLogin('teacher')"><span class="ic" data-ic="teacher"></span>المعلم</button>
@@ -232,8 +240,10 @@
         <button class="btn big" style="width:100%;margin-top:8px"><span class="ic" data-ic="login"></span>دخول</button>
       </form>
       <form id="teacherLoginForm" class="hidden" onsubmit="teacherLogin(event)">
-        <label for="teacherPass">كلمة مرور المعلم</label>
-        <input id="teacherPass" type="password" autocomplete="current-password" required>
+        <label for="teacherEmail">البريد الإلكتروني للمعلم</label>
+        <input id="teacherEmail" type="email" dir="ltr" autocomplete="username" required>
+        <label for="teacherPass" style="margin-top:10px">كلمة المرور</label>
+        <input id="teacherPass" type="password" dir="ltr" autocomplete="current-password" required>
         <button class="btn big" style="width:100%;margin-top:12px"><span class="ic" data-ic="login"></span>دخول</button>
       </form>
     </div>
@@ -392,15 +402,32 @@
       <div class="card">
         <h2>تغيير كلمة مرور المعلم</h2>
         <div class="row">
-          <div><label for="oldPass">كلمة المرور الحالية</label><input id="oldPass" type="password"></div>
-          <div><label for="newPass">كلمة المرور الجديدة</label><input id="newPass" type="password"></div>
+          <div><label for="oldPass">كلمة المرور الحالية</label><input id="oldPass" type="password" dir="ltr"></div>
+          <div><label for="newPass">كلمة المرور الجديدة</label><input id="newPass" type="password" dir="ltr"></div>
           <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="changePassword()">حفظ</button></div>
         </div>
       </div>
       <div class="card">
-        <h2>البيانات</h2>
-        <p class="muted">كل البيانات محفوظة في جدول Google Sheets، ويمكنك فتحه ومراجعته في أي وقت. اضغط «تحديث» لجلب آخر التعديلات.</p>
-        <button class="btn secondary" onclick="loadAll()">تحديث البيانات من الجدول</button>
+        <h2>نسخة في Google Sheets (مزامنة تلقائية)</h2>
+        <p class="muted">بعد كل تعديل تُرسل البوابة نسخة من البيانات إلى جدول Google Sheets خلال ثوانٍ، دون أن تنتظر أنت. الجدول نسخة للمراجعة فقط: التعديل فيه لا يغيّر البوابة.</p>
+        <div class="row">
+          <div style="flex:3 1 260px"><label for="syncUrl">رابط /exec من Apps Script</label><input id="syncUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div><label for="syncKey">مفتاح المزامنة (SYNC_KEY)</label><input id="syncKey" dir="ltr"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
+          <button class="btn" onclick="saveSync()">حفظ وتجربة المزامنة</button>
+          <button class="btn secondary" onclick="syncNow()">مزامنة الآن</button>
+        </div>
+        <p class="hint" id="syncInfo"></p>
+      </div>
+      <div class="card">
+        <h2>نقل البيانات من النسخة القديمة</h2>
+        <p class="muted">لمرة واحدة: ينقل الطلاب وأرقامهم السرية والأنشطة والدرجات والرسائل من البوابة القديمة (Apps Script)، فتبقى بطاقات الدخول نفسها صالحة.</p>
+        <div class="row">
+          <div style="flex:3 1 260px"><label for="oldUrl">رابط /exec للنسخة القديمة</label><input id="oldUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div><label for="oldTeacherPass">كلمة مرور المعلم في النسخة القديمة</label><input id="oldTeacherPass" type="password" dir="ltr"></div>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="importOld()">نقل البيانات</button></div>
+        </div>
       </div>
     </div>
   </section>
@@ -440,19 +467,10 @@ async function api(action, payload = {}) {
   try { return await apiCall(action, payload); } finally { if (btn) btn.classList.remove('busy'); }
 }
 async function apiCall(action, payload) {
-  if (!API_URL || API_URL.indexOf('http') !== 0) { toast('لم يُضبط رابط الخادم API_URL في ملف index.html', 'error'); throw new Error('no api'); }
+  if (!window.DB) return { ok: false, error: 'جارٍ تحميل البوابة، حاول بعد لحظة' };
   pending++; $('loader').classList.remove('hidden');
   try {
-    const body = Object.assign({ action }, payload);
-    if (state.token) body.token = state.token;
-    // نص عادي لتجنب طلب CORS المسبق مع Google Apps Script
-    const res = await fetch(API_URL, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' } });
-    const data = await res.json();
-    if (data.auth === false) { toast(data.error, 'error'); logout(true); }
-    return data;
-  } catch (e) {
-    toast('تعذّر الاتصال بالخادم. تحقق من الإنترنت ومن رابط API_URL', 'error');
-    return { ok: false, error: 'network' };
+    return await window.DB.call(action, payload);
   } finally {
     pending--; if (!pending) $('loader').classList.add('hidden');
   }
@@ -466,7 +484,7 @@ function appliesTo(act, cls) {
 function sortAr(a, b) { return String(a).localeCompare(String(b), 'ar'); }
 function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
 
-const state = { token: null, data: null, student: null, studentPin: null, gradeDirty: false };
+const state = { teacher: false, verifying: false, data: null, student: null, studentPin: null, gradeDirty: false };
 
 // ================= الأيقونات والرسومات =================
 const svgI = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -550,16 +568,17 @@ async function studentLogin(e) {
 }
 async function teacherLogin(e) {
   e.preventDefault();
-  const r = await api('teacherLogin', { password: $('teacherPass').value });
-  if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
-  state.token = r.token; store.set('tToken', r.token);
+  state.verifying = true;
+  const r = await api('teacherLogin', { email: $('teacherEmail').value, password: $('teacherPass').value });
+  state.verifying = false;
+  if (!r.ok) { toast(r.error, 'error'); return; }
   $('teacherPass').value = '';
-  enterTeacher(r.data);
+  enterTeacher();
 }
-function logout(silent) {
-  if (state.token && !silent) api('logout');
-  state.token = null; state.student = null; state.studentPin = null; state.data = null;
-  store.del('tToken'); store.del('stuPin'); store.del('tData');
+function logout() {
+  if (state.teacher) api('logout');
+  state.teacher = false; state.student = null; state.studentPin = null; state.data = null;
+  store.del('stuPin');
   ['studentView', 'teacherView'].forEach(id => $(id).classList.add('hidden'));
   $('loginView').classList.remove('hidden'); $('logoutBtn').classList.add('hidden');
   $('studentPin').value = ''; switchLogin('student');
@@ -634,28 +653,23 @@ function printHTML(html) {
 }
 
 // ================= صفحة المعلم =================
-async function enterTeacher(data) {
+function enterTeacher() {
+  if (state.teacher) return;
+  state.teacher = true;
   $('loginView').classList.add('hidden'); $('teacherView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
   $('actDate').value = today();
-  if (data) return setData(data);
-  // عرض آخر نسخة محفوظة في المتصفح فوراً، ثم تحديثها من الخادم في الخلفية
-  const cached = store.get('tData');
-  if (cached) { try { setData(JSON.parse(cached)); } catch (e) {} }
-  await loadAll();
+  $('teacherSummary').textContent = window.DB.teacherEmail() || 'إدارة الطلاب والأنشطة والدرجات والتقارير';
+  // تحديث لحظي: أي تغيير في البيانات يظهر فوراً على كل الأجهزة المفتوحة
+  window.DB.watchTeacher(setData, msg => toast(msg, 'error'));
 }
 function setData(d) {
   if (!d) return;
   state.data = d;
-  store.set('tData', JSON.stringify(d));
   renderAllTeacher();
 }
-// بعد أي عملية: يستخدم البيانات المحدّثة القادمة في نفس الرد
-function refreshFrom(r) { if (r && r.data) setData(r.data); else loadAll(); }
-async function loadAll() {
-  const r = await api('getAll');
-  if (!r.ok) { if (r.error !== 'network' && r.auth !== false) toast(r.error, 'error'); return; }
-  setData(r);
-}
+// البيانات تتحدّث تلقائياً من Firebase، فلا حاجة لطلب إضافي بعد كل عملية
+function refreshFrom() {}
+function loadAll() { if (state.data) { renderAllTeacher(); toast('البيانات محدّثة تلقائياً', 'success'); } }
 function classesList() { return (state.data?.classes || []).slice().sort(sortAr); }
 function fillSelect(sel, items, keep, placeholder) {
   const prev = keep ? sel.value : '';
@@ -671,7 +685,9 @@ function renderAllTeacher() {
   fillSelect($('rClass'), cls.map(c => [c, c]), true);
   $('actClasses').innerHTML = `<label><input type="checkbox" id="actAll" checked onchange="toggleAllClasses()"> جميع الصفوف</label>` +
     cls.map(c => `<label><input type="checkbox" class="actCls" value="${esc(c)}" onchange="if(this.checked) $('actAll').checked=false"> ${esc(c)}</label>`).join('');
-  renderStudents(); renderActivities(); onGradeClassChange(true); renderClassReport(); renderMessages();
+  renderStudents(); renderActivities();
+  if (!state.gradeDirty) onGradeClassChange(true); // لا نمسح درجات تكتبها الآن
+  renderClassReport(); renderMessages(); renderSyncInfo();
 }
 function showTab(name) {
   if (state.gradeDirty && name !== 'grades' && !confirm('لديك درجات لم تُحفظ. هل تريد المغادرة دون حفظ؟')) return;
@@ -855,9 +871,8 @@ async function saveGrades() {
     const m = state.data.grades[g.studentId] = state.data.grades[g.studentId] || {};
     if (g.score === '') delete m[actId]; else m[actId] = g.score;
   });
-  store.set('tData', JSON.stringify(state.data));
   state.gradeDirty = false; $('dirtyNote').textContent = '';
-  toast(`تم حفظ ${r.saved} درجة في Google Sheets`, 'success');
+  toast(`تم حفظ ${r.saved} درجة`, 'success');
 }
 
 // ----- التقارير -----
@@ -950,6 +965,29 @@ async function markRead(id) {
 }
 
 // ----- الإعدادات -----
+async function renderSyncInfo() {
+  if (!window.DB) return;
+  const r = await window.DB.call('syncInfo');
+  if (!r.ok) return;
+  if (document.activeElement !== $('syncUrl') && !$('syncUrl').value) $('syncUrl').value = r.url;
+  if (document.activeElement !== $('syncKey') && !$('syncKey').value) $('syncKey').value = r.key;
+  $('syncInfo').textContent = !r.url ? 'المزامنة غير مفعّلة.' : (r.last ? 'آخر مزامنة ناجحة: ' + r.last : 'المزامنة مفعّلة.');
+}
+async function saveSync() {
+  const r = await api('saveSync', { url: $('syncUrl').value, key: $('syncKey').value });
+  if (r.ok) toast(r.synced ? 'تم الحفظ، ونجحت المزامنة مع Google Sheets' : 'تم إيقاف المزامنة', 'success'); else toast(r.error, 'error');
+  renderSyncInfo();
+}
+async function syncNow() {
+  const r = await api('syncNow');
+  if (r.ok) toast('تمت المزامنة مع Google Sheets', 'success'); else toast(r.error || 'فشلت المزامنة', 'error');
+  renderSyncInfo();
+}
+async function importOld() {
+  if (!confirm('سيتم نقل كل البيانات من النسخة القديمة. البيانات التي لها نفس المعرّف ستُستبدل. هل تريد المتابعة؟')) return;
+  const r = await api('importOld', { url: $('oldUrl').value, password: $('oldTeacherPass').value });
+  if (r.ok) toast(`تم النقل: ${r.students} طالب، ${r.activities} نشاط، ${r.messages} رسالة`, 'success'); else toast(r.error, 'error');
+}
 async function changePassword() {
   const r = await api('changePassword', { oldPassword: $('oldPass').value, newPassword: $('newPass').value });
   if (r.ok) { toast('تم تغيير كلمة المرور', 'success'); $('oldPass').value = ''; $('newPass').value = ''; }
@@ -958,14 +996,511 @@ async function changePassword() {
 
 // ================= بدء التشغيل =================
 window.addEventListener('beforeunload', e => { if (state.gradeDirty) { e.preventDefault(); e.returnValue = ''; } });
-(async function init() {
-  paintArt();
-  document.title = 'بوابة الدرجات — ' + SCHOOL_NAME;
-  $('headerSub').textContent = SCHOOL_NAME;
-  const t = store.get('tToken'), p = store.get('stuPin');
-  if (t) { state.token = t; await enterTeacher(); }
-  else if (p) { const r = await api('studentLogin', { password: p }); if (r.ok) { state.studentPin = p; showStudent(r); } else store.del('stuPin'); }
-})();
+paintArt();
+document.title = 'بوابة الدرجات — ' + SCHOOL_NAME;
+$('headerSub').textContent = SCHOOL_NAME;
+// يُستدعى عندما تجهز طبقة البيانات (Firebase)
+window.startApp = function () {
+  if (!window.DB.configured) { $('setupWarn').classList.remove('hidden'); return; }
+  let first = true;
+  window.DB.onAuth(async email => {
+    if (state.verifying) return;
+    if (email) return enterTeacher();
+    if (first) {
+      first = false;
+      const p = store.get('stuPin');
+      if (p) { const r = await api('studentLogin', { password: p }); if (r.ok) { state.studentPin = p; showStudent(r); } else store.del('stuPin'); }
+    }
+  });
+};
+if (window.__dbReady) window.startApp();
+</script>
+<script type="module">
+// ===== طبقة البيانات: Firebase (Firestore + Authentication) =====
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js';
+import {
+  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+  EmailAuthProvider, reauthenticateWithCredential, updatePassword
+} from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js';
+import {
+  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+  collection, collectionGroup, doc, getDoc, getDocs, addDoc, updateDoc,
+  writeBatch, onSnapshot, serverTimestamp, deleteField
+} from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
+
+/** @type {any} */
+const W = window;
+const ALL = 'الكل';
+const STATUS_AR = { new: 'جديدة', read: 'مقروءة', replied: 'تم الرد' };
+const STATUS_EN = { 'جديدة': 'new', 'مقروءة': 'read', 'تم الرد': 'replied' };
+
+const cfg = W.FIREBASE_CONFIG || {};
+const configured = !!(cfg.apiKey && cfg.projectId && String(cfg.apiKey).indexOf('PASTE') === -1);
+
+/** @type {import('firebase/app').FirebaseApp} */ let app;
+/** @type {import('firebase/auth').Auth} */ let auth;
+/** @type {import('firebase/firestore').Firestore} */ let db;
+if (configured) {
+  app = initializeApp(cfg);
+  auth = getAuth(app);
+  try {
+    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+  } catch (e) {
+    db = initializeFirestore(app, {});
+  }
+}
+
+// ---------- أدوات ----------
+const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
+/** @param {any} v */
+function fmtDate(v) {
+  if (!v) return '';
+  const d = typeof v.toDate === 'function' ? v.toDate() : new Date(v);
+  if (isNaN(d.getTime())) return String(v);
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+/** @param {string} pin */
+async function keyOf(pin) {
+  const bytes = new TextEncoder().encode('dirar-portal:' + String(pin).trim());
+  const hash = await crypto.subtle.digest('SHA-256', bytes);
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+/** @param {any} act @param {string} cls */
+function appliesTo(act, cls) {
+  const c = String(act.classes || ALL).trim();
+  if (!c || c === ALL) return true;
+  return c.split(/[,،]/).map(s => s.trim()).includes(String(cls).trim());
+}
+/** @param {string[]} ids @param {string} prefix */
+function nextNumber(ids, prefix) {
+  let max = 0;
+  ids.forEach(id => { const n = parseInt(String(id).replace(prefix, ''), 10); if (!isNaN(n) && n > max) max = n; });
+  return max + 1;
+}
+/** @param {Record<string, boolean>} used */
+function newPin(used) {
+  let p;
+  do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p]);
+  used[p] = true;
+  return p;
+}
+/** @param {any} e */
+function errText(e) {
+  const code = (e && e.code) || '';
+  if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(code)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
+  if (/too-many-requests/.test(code)) return 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى';
+  if (/permission-denied/.test(code)) return 'لا تملك صلاحية لهذه العملية (تأكد من بريد المعلم في قواعد الحماية)';
+  if (/requires-recent-login/.test(code)) return 'سجّل الخروج ثم الدخول مرة أخرى قبل تغيير كلمة المرور';
+  if (/weak-password/.test(code)) return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
+  if (/unavailable|network/.test(code)) return 'تعذّر الاتصال. تحقق من الإنترنت';
+  return 'حدث خطأ: ' + (e && e.message ? e.message : code);
+}
+// ينفّذ مجموعة عمليات على دفعات (حد Firestore 500 عملية للدفعة)
+/** @param {Array<(b: import('firebase/firestore').WriteBatch) => void>} ops */
+async function commitOps(ops) {
+  for (let i = 0; i < ops.length; i += 400) {
+    const b = writeBatch(db);
+    ops.slice(i, i + 400).forEach(op => op(b));
+    await b.commit();
+  }
+}
+
+// ---------- حالة المعلم ----------
+/** @type {any} */
+const T = { students: null, activities: null, grades: null, messages: null, unsubs: [], onData: null, sync: null, syncTimer: 0, lastSync: '' };
+
+function teacherData() {
+  if (!T.students || !T.activities || !T.grades || !T.messages) return null;
+  /** @type {Record<string, Record<string, number>>} */
+  const grades = {};
+  T.grades.forEach((/** @type {any} */ g) => {
+    Object.keys(g.scores || {}).forEach(sid => { (grades[sid] = grades[sid] || {})[g.id] = Number(g.scores[sid]); });
+  });
+  const classes = [...new Set(T.students.map((/** @type {any} */ s) => s.cls).filter(Boolean))].sort();
+  return {
+    ok: true,
+    students: T.students.map((/** @type {any} */ s) => ({ id: s.id, name: s.name, cls: s.cls, password: s.pin || '' })),
+    activities: T.activities.map((/** @type {any} */ a) => ({ id: a.id, name: a.name, max: Number(a.max), classes: a.classes || ALL, date: a.date || '' }))
+      .sort((/** @type {any} */ x, /** @type {any} */ y) => String(x.date).localeCompare(String(y.date)) || nextNumber([x.id], 'A') - nextNumber([y.id], 'A')),
+    grades,
+    messages: T.messages.slice().sort((/** @type {any} */ x, /** @type {any} */ y) => (y.ts || 0) - (x.ts || 0)),
+    classes
+  };
+}
+function emit() { const d = teacherData(); if (d && T.onData) T.onData(d); }
+
+function stopWatching() { T.unsubs.forEach((/** @type {() => void} */ u) => u()); T.unsubs = []; T.students = T.activities = T.grades = T.messages = null; }
+
+/** @param {(d: any) => void} onData @param {(msg: string) => void} onError */
+function watchTeacher(onData, onError) {
+  stopWatching();
+  T.onData = onData;
+  const fail = (/** @type {any} */ e) => onError(errText(e));
+  T.unsubs.push(onSnapshot(collection(db, 'students'), s => { T.students = s.docs.map(d => ({ id: d.id, ...d.data() })); emit(); }, fail));
+  T.unsubs.push(onSnapshot(collection(db, 'activities'), s => { T.activities = s.docs.map(d => ({ id: d.id, ...d.data() })); emit(); }, fail));
+  T.unsubs.push(onSnapshot(collection(db, 'grades'), s => { T.grades = s.docs.map(d => ({ id: d.id, scores: d.data().scores || {} })); emit(); }, fail));
+  T.unsubs.push(onSnapshot(collectionGroup(db, 'messages'), s => {
+    T.messages = s.docs.map(d => {
+      const m = d.data();
+      const date = m.date && typeof m.date.toDate === 'function' ? m.date.toDate() : null;
+      return {
+        id: d.id, path: d.ref.path, studentId: m.sid || '', name: m.name || '', cls: m.cls || '', text: m.text || '',
+        date: fmtDate(m.date), ts: date ? date.getTime() : 0,
+        status: STATUS_AR[/** @type {'new'} */ (m.status)] || 'جديدة', reply: m.reply || '', replyDate: fmtDate(m.replyDate)
+      };
+    });
+    emit();
+  }, fail));
+  // إعدادات المزامنة مع Google Sheets
+  T.unsubs.push(onSnapshot(doc(db, 'config', 'sync'), s => { T.sync = s.exists() ? s.data() : null; }, () => {}));
+}
+
+// يبني صفحة الطالب (المستند الذي يقرؤه الطالب برقمه السري)
+/** @param {any} s @param {any[]} acts @param {Record<string, Record<string, number>>} grades */
+function portalDoc(s, acts, grades) {
+  const mine = grades[s.id] || {};
+  return {
+    sid: s.id, name: s.name, cls: s.cls,
+    items: acts.filter(a => appliesTo(a, s.cls)).map(a => ({ id: a.id, name: a.name, max: Number(a.max), date: a.date || '', score: mine[a.id] === undefined ? null : mine[a.id] })),
+    updated: serverTimestamp()
+  };
+}
+/** @param {any} d @param {string[]|null} ids */
+async function portalOps(d, ids) {
+  const list = d.students.filter((/** @type {any} */ s) => s.password && (!ids || ids.includes(s.id)));
+  const ops = [];
+  for (const s of list) {
+    const key = await keyOf(s.password);
+    const data = portalDoc(s, d.activities, d.grades);
+    ops.push((/** @type {any} */ b) => b.set(doc(db, 'portal', key), data));
+  }
+  return ops;
+}
+function current() { const d = teacherData(); if (!d) throw new Error('البيانات لم تُحمّل بعد'); return d; }
+
+// ---------- المزامنة مع Google Sheets (اختيارية) ----------
+function scheduleSync() {
+  if (!T.sync || !T.sync.url) return;
+  clearTimeout(T.syncTimer);
+  T.syncTimer = setTimeout(() => { syncNow().catch(() => {}); }, 3000);
+}
+async function syncNow() {
+  if (!T.sync || !T.sync.url) return { ok: false, error: 'لم تُضبط المزامنة مع Google Sheets بعد' };
+  const d = current();
+  const res = await fetch(T.sync.url, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'mirror', key: T.sync.key, data: { students: d.students, activities: d.activities, grades: d.grades, messages: d.messages } })
+  });
+  const r = await res.json();
+  if (r.ok) T.lastSync = fmtDate(new Date());
+  return r;
+}
+
+// ---------- العمليات ----------
+/** @type {Record<string, (p: any) => Promise<any>>} */
+const actions = {
+  async teacherLogin(p) {
+    await signInWithEmailAndPassword(auth, String(p.email || '').trim(), String(p.password || ''));
+    try {
+      await getDoc(doc(db, 'config', 'sync')); // يتحقق أن هذا الحساب مسموح له في قواعد الحماية
+    } catch (e) {
+      await signOut(auth);
+      return { ok: false, error: 'هذا الحساب ليس حساب المعلم. أضف بريدك إلى قواعد الحماية في Firebase' };
+    }
+    return { ok: true };
+  },
+  async logout() { stopWatching(); await signOut(auth); return { ok: true }; },
+
+  async studentLogin(p) {
+    const pin = String(p.password || '').trim();
+    if (!pin) return { ok: false, error: 'أدخل الرقم السري' };
+    const key = await keyOf(pin);
+    const snap = await getDoc(doc(db, 'portal', key));
+    if (!snap.exists()) {
+      await new Promise(r => setTimeout(r, 800));
+      return { ok: false, error: 'الرقم السري غير صحيح' };
+    }
+    const pd = /** @type {any} */ (snap.data());
+    const ms = await getDocs(collection(db, 'portal', key, 'messages'));
+    const messages = ms.docs.map(d => {
+      const m = d.data();
+      const date = m.date && typeof m.date.toDate === 'function' ? m.date.toDate().getTime() : 0;
+      return { id: d.id, text: m.text, date: fmtDate(m.date), ts: date, reply: m.reply || '', replyDate: fmtDate(m.replyDate) };
+    }).sort((a, b) => b.ts - a.ts);
+    /** @type {Record<string, number>} */
+    const grades = {};
+    const activities = (pd.items || []).map((/** @type {any} */ it) => {
+      if (it.score !== null && it.score !== undefined) grades[it.id] = Number(it.score);
+      return { id: it.id, name: it.name, max: Number(it.max), date: it.date };
+    });
+    return { ok: true, key, student: { id: pd.sid, name: pd.name, cls: pd.cls }, activities, grades, messages };
+  },
+  async studentMessage(p) {
+    const r = await actions.studentLogin(p);
+    if (!r.ok) return r;
+    const text = String(p.message || '').trim().slice(0, 1000);
+    if (!text) return { ok: false, error: 'اكتب الرسالة أولاً' };
+    await addDoc(collection(db, 'portal', r.key, 'messages'), {
+      text, sid: r.student.id, name: r.student.name, cls: r.student.cls,
+      date: serverTimestamp(), status: 'new', reply: '', replyDate: ''
+    });
+    return actions.studentLogin(p);
+  },
+
+  async getAll() { return current(); },
+
+  async addStudents(p) {
+    const d = current();
+    const list = (p.students || []).map((/** @type {any} */ s) => ({ name: String(s.name || '').trim(), cls: String(s.cls || '').trim() })).filter((/** @type {any} */ s) => s.name && s.cls);
+    if (!list.length) return { ok: false, error: 'لا توجد أسماء صالحة' };
+    const k = (/** @type {any} */ s) => s.name.replace(/\s+/g, ' ') + '|' + s.cls;
+    /** @type {Record<string, boolean>} */ const seen = {};
+    /** @type {Record<string, boolean>} */ const used = {};
+    d.students.forEach(s => { seen[k(s)] = true; if (s.password) used[s.password] = true; });
+    let next = nextNumber(d.students.map(s => s.id), 'S');
+    const added = [];
+    let skipped = 0;
+    for (const s of list) {
+      if (seen[k(s)]) { skipped++; continue; }
+      seen[k(s)] = true;
+      added.push({ id: 'S' + (next++), name: s.name, cls: s.cls, password: newPin(used) });
+    }
+    const ops = added.map(s => (/** @type {any} */ b) => b.set(doc(db, 'students', s.id), { name: s.name, cls: s.cls, pin: s.password }));
+    const all = { ...d, students: d.students.concat(added) };
+    ops.push(...await portalOps(all, added.map(s => s.id)));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true, added: added.length, skipped };
+  },
+  async updateStudent(p) {
+    const d = current();
+    const s = d.students.find(x => x.id === p.id);
+    if (!s) return { ok: false, error: 'الطالب غير موجود' };
+    const upd = { ...s, name: String(p.name).trim(), cls: String(p.cls).trim() };
+    const ops = [(/** @type {any} */ b) => b.update(doc(db, 'students', s.id), { name: upd.name, cls: upd.cls })];
+    ops.push(...await portalOps({ ...d, students: [upd] }, [s.id]));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true };
+  },
+  async deleteStudent(p) {
+    const d = current();
+    const s = d.students.find(x => x.id === p.id);
+    if (!s) return { ok: false, error: 'الطالب غير موجود' };
+    const ops = [(/** @type {any} */ b) => b.delete(doc(db, 'students', s.id))];
+    if (s.password) {
+      const key = await keyOf(s.password);
+      const ms = await getDocs(collection(db, 'portal', key, 'messages'));
+      ms.docs.forEach(m => ops.push((/** @type {any} */ b) => b.delete(m.ref)));
+      ops.push((/** @type {any} */ b) => b.delete(doc(db, 'portal', key)));
+    }
+    Object.keys(d.grades[s.id] || {}).forEach(aid => ops.push((/** @type {any} */ b) => b.update(doc(db, 'grades', aid), { ['scores.' + s.id]: deleteField() })));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true };
+  },
+  // أرقام سرية ثابتة: للطلاب الذين ليس لهم رقم، أو رقم جديد لطالب محدد
+  async generatePasswords(p) {
+    const d = current();
+    /** @type {Record<string, boolean>} */ const used = {};
+    d.students.forEach(s => { if (s.password) used[s.password] = true; });
+    const targets = d.students.filter(s => p.studentId ? s.id === p.studentId : !s.password);
+    const ops = [];
+    for (const s of targets) {
+      const pin = newPin(used);
+      ops.push((/** @type {any} */ b) => b.update(doc(db, 'students', s.id), { pin }));
+      const upd = { ...s, password: pin };
+      ops.push(...await portalOps({ ...d, students: [upd] }, [s.id]));
+      if (s.password) { // نقل الرسائل إلى الرقم الجديد وحذف صفحة الرقم القديم
+        const oldKey = await keyOf(s.password), newKey = await keyOf(pin);
+        const ms = await getDocs(collection(db, 'portal', oldKey, 'messages'));
+        ms.docs.forEach(m => {
+          const data = m.data();
+          ops.push((/** @type {any} */ b) => b.set(doc(db, 'portal', newKey, 'messages', m.id), data));
+          ops.push((/** @type {any} */ b) => b.delete(m.ref));
+        });
+        ops.push((/** @type {any} */ b) => b.delete(doc(db, 'portal', oldKey)));
+      }
+    }
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true, generated: targets.length };
+  },
+
+  async addActivity(p) {
+    const d = current();
+    const name = String(p.name || '').trim(), max = Number(p.max);
+    if (!name) return { ok: false, error: 'أدخل اسم النشاط' };
+    if (!(max > 0)) return { ok: false, error: 'الدرجة العظمى يجب أن تكون أكبر من صفر' };
+    const classes = Array.isArray(p.classes) && p.classes.length ? p.classes.join(', ') : ALL;
+    const id = 'A' + nextNumber(d.activities.map(a => a.id), 'A');
+    const act = { id, name, max, classes, date: p.date || new Date().toISOString().slice(0, 10) };
+    const ops = [
+      (/** @type {any} */ b) => b.set(doc(db, 'activities', id), { name, max, classes, date: act.date }),
+      (/** @type {any} */ b) => b.set(doc(db, 'grades', id), { scores: {} })
+    ];
+    const all = { ...d, activities: d.activities.concat([act]) };
+    ops.push(...await portalOps(all, d.students.filter(s => appliesTo(act, s.cls)).map(s => s.id)));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true, id };
+  },
+  async updateActivity(p) {
+    const d = current();
+    const old = d.activities.find(a => a.id === p.id);
+    if (!old) return { ok: false, error: 'النشاط غير موجود' };
+    const max = Number(p.max);
+    if (!(max > 0)) return { ok: false, error: 'الدرجة العظمى غير صالحة' };
+    const upd = { ...old, name: String(p.name).trim(), max, classes: String(p.classes || ALL).trim() || ALL };
+    const ops = [(/** @type {any} */ b) => b.update(doc(db, 'activities', old.id), { name: upd.name, max: upd.max, classes: upd.classes })];
+    const all = { ...d, activities: d.activities.map(a => a.id === old.id ? upd : a) };
+    ops.push(...await portalOps(all, d.students.filter(s => appliesTo(old, s.cls) || appliesTo(upd, s.cls)).map(s => s.id)));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true };
+  },
+  async deleteActivity(p) {
+    const d = current();
+    const old = d.activities.find(a => a.id === p.id);
+    if (!old) return { ok: false, error: 'النشاط غير موجود' };
+    const ops = [(/** @type {any} */ b) => b.delete(doc(db, 'activities', old.id)), (/** @type {any} */ b) => b.delete(doc(db, 'grades', old.id))];
+    const all = { ...d, activities: d.activities.filter(a => a.id !== old.id) };
+    ops.push(...await portalOps(all, d.students.filter(s => appliesTo(old, s.cls)).map(s => s.id)));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true };
+  },
+
+  async saveGrades(p) {
+    const d = current();
+    const act = d.activities.find(a => a.id === p.activityId);
+    if (!act) return { ok: false, error: 'النشاط غير موجود' };
+    /** @type {Record<string, number>} */
+    const scores = {};
+    Object.keys(d.grades).forEach(sid => { if (d.grades[sid][act.id] !== undefined) scores[sid] = d.grades[sid][act.id]; });
+    const invalid = [], changed = [];
+    let saved = 0;
+    for (const g of p.grades || []) {
+      const raw = g.score === null || g.score === undefined ? '' : String(g.score).trim();
+      if (raw === '') { if (scores[g.studentId] !== undefined) { delete scores[g.studentId]; changed.push(g.studentId); } continue; }
+      const n = Number(raw);
+      if (isNaN(n) || n < 0 || n > act.max) { invalid.push(g.studentId); continue; }
+      if (scores[g.studentId] !== n) changed.push(g.studentId);
+      scores[g.studentId] = n; saved++;
+    }
+    if (invalid.length) return { ok: false, invalid, error: 'بعض الدرجات غير صالحة (أكبر من ' + act.max + ' أو ليست رقماً)' };
+    /** @type {Record<string, Record<string, number>>} */
+    const grades = JSON.parse(JSON.stringify(d.grades));
+    Object.keys(grades).forEach(sid => { delete grades[sid][act.id]; });
+    Object.keys(scores).forEach(sid => { (grades[sid] = grades[sid] || {})[act.id] = scores[sid]; });
+    const ops = [(/** @type {any} */ b) => b.set(doc(db, 'grades', act.id), { scores })];
+    ops.push(...await portalOps({ ...d, grades }, changed));
+    await commitOps(ops);
+    scheduleSync();
+    return { ok: true, saved };
+  },
+
+  async replyMessage(p) {
+    const m = (T.messages || []).find((/** @type {any} */ x) => x.id === p.id);
+    if (!m) return { ok: false, error: 'الرسالة غير موجودة' };
+    await updateDoc(doc(db, m.path), { reply: String(p.reply || '').trim(), status: 'replied', replyDate: serverTimestamp() });
+    scheduleSync();
+    return { ok: true };
+  },
+  async markRead(p) {
+    const m = (T.messages || []).find((/** @type {any} */ x) => x.id === p.id);
+    if (!m) return { ok: false, error: 'الرسالة غير موجودة' };
+    await updateDoc(doc(db, m.path), { status: 'read' });
+    scheduleSync();
+    return { ok: true };
+  },
+
+  async changePassword(p) {
+    const user = auth.currentUser;
+    if (!user || !user.email) return { ok: false, error: 'سجّل الدخول أولاً' };
+    if (String(p.newPassword || '').length < 6) return { ok: false, error: 'كلمة المرور الجديدة قصيرة (6 أحرف على الأقل)' };
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, String(p.oldPassword || '')));
+    await updatePassword(user, String(p.newPassword));
+    return { ok: true };
+  },
+
+  async saveSync(p) {
+    const url = String(p.url || '').trim(), key = String(p.key || '').trim();
+    if (url && url.indexOf('https://script.google.com/') !== 0) return { ok: false, error: 'رابط المزامنة يجب أن يبدأ بـ https://script.google.com/' };
+    const b = writeBatch(db);
+    b.set(doc(db, 'config', 'sync'), { url, key });
+    await b.commit();
+    T.sync = { url, key };
+    if (!url) return { ok: true };
+    const r = await syncNow();
+    return r.ok ? { ok: true, synced: true } : { ok: false, error: 'حُفظت الإعدادات لكن المزامنة فشلت: ' + (r.error || '') };
+  },
+  async syncNow() { return syncNow(); },
+  async syncInfo() { return { ok: true, url: (T.sync && T.sync.url) || '', key: (T.sync && T.sync.key) || '', last: T.lastSync }; },
+
+  // نقل البيانات مرة واحدة من النسخة القديمة (Google Apps Script)
+  async importOld(p) {
+    const url = String(p.url || '').trim();
+    if (url.indexOf('https://script.google.com/') !== 0) return { ok: false, error: 'الصق رابط /exec الخاص بالنسخة القديمة' };
+    const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'teacherLogin', password: p.password }) });
+    const r = await res.json();
+    if (!r.ok) return { ok: false, error: 'النسخة القديمة رفضت الدخول: ' + (r.error || '') };
+    let old = r.data;
+    if (!old) { // نسخة قديمة جداً لا ترسل البيانات مع الدخول
+      const res2 = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'getAll', token: r.token }) });
+      old = await res2.json();
+    }
+    if (!old || !old.students) return { ok: false, error: 'لم تصل بيانات من النسخة القديمة' };
+    const students = old.students.map((/** @type {any} */ s) => ({ id: String(s.id), name: String(s.name), cls: String(s.cls), password: String(s.password || '') }));
+    const activities = old.activities.map((/** @type {any} */ a) => ({ id: String(a.id), name: String(a.name), max: Number(a.max), classes: String(a.classes || ALL), date: String(a.date || '') }));
+    /** @type {Record<string, Record<string, number>>} */ const grades = old.grades || {};
+    const ops = [];
+    students.forEach((/** @type {any} */ s) => ops.push((/** @type {any} */ b) => b.set(doc(db, 'students', s.id), { name: s.name, cls: s.cls, pin: s.password })));
+    activities.forEach((/** @type {any} */ a) => {
+      /** @type {Record<string, number>} */ const scores = {};
+      Object.keys(grades).forEach(sid => { if (grades[sid][a.id] !== undefined) scores[sid] = Number(grades[sid][a.id]); });
+      ops.push((/** @type {any} */ b) => b.set(doc(db, 'activities', a.id), { name: a.name, max: a.max, classes: a.classes, date: a.date }));
+      ops.push((/** @type {any} */ b) => b.set(doc(db, 'grades', a.id), { scores }));
+    });
+    const d = { students, activities, grades };
+    ops.push(...await portalOps(d, null));
+    const byId = Object.fromEntries(students.map((/** @type {any} */ s) => [s.id, s]));
+    let msgCount = 0;
+    for (const m of old.messages || []) {
+      const s = byId[m.studentId];
+      if (!s || !s.password) continue;
+      const key = await keyOf(s.password);
+      const date = new Date(String(m.date).replace(' ', 'T'));
+      const replyDate = m.replyDate ? new Date(String(m.replyDate).replace(' ', 'T')) : null;
+      ops.push((/** @type {any} */ b) => b.set(doc(db, 'portal', key, 'messages', 'old-' + m.id), {
+        text: String(m.text), sid: s.id, name: s.name, cls: s.cls,
+        date: isNaN(date.getTime()) ? serverTimestamp() : date,
+        status: STATUS_EN[/** @type {'جديدة'} */ (m.status)] || 'read', reply: String(m.reply || ''),
+        replyDate: replyDate && !isNaN(replyDate.getTime()) ? replyDate : ''
+      }));
+      msgCount++;
+    }
+    await commitOps(ops);
+    return { ok: true, students: students.length, activities: activities.length, messages: msgCount };
+  }
+};
+
+W.DB = {
+  configured,
+  /** @param {string} action @param {any} payload */
+  async call(action, payload) {
+    if (!configured) return { ok: false, error: 'لم تُضبط إعدادات Firebase في ملف index.html' };
+    if (!actions[action]) return { ok: false, error: 'إجراء غير معروف' };
+    try { return await actions[action](payload || {}); } catch (e) { return { ok: false, error: errText(e) }; }
+  },
+  watchTeacher,
+  stopWatching,
+  /** @param {(email: string|null) => void} cb */
+  onAuth(cb) { if (!configured) return cb(null); onAuthStateChanged(auth, u => cb(u ? u.email : null)); },
+  teacherEmail() { return auth && auth.currentUser ? auth.currentUser.email : null; }
+};
+if (typeof W.startApp === 'function') W.startApp();
+else W.__dbReady = true;
 </script>
 </body>
 </html>
