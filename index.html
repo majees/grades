@@ -120,7 +120,15 @@
   .nchip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
   .nchip.pos { background: #e6f4ec; color: #1e7b45; } .nchip.imp { background: #fff1e6; color: #b35a00; }
   .nchip.big { font-size: .9rem; padding: 5px 12px; }
-  .note-sum { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .note-group + .note-group { margin-top: 16px; }
+  .note-group-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
+  .small { font-size: .85rem; }
+  .note-body { flex: 1; min-width: 0; }
+  .note-count { flex: 0 0 auto; align-self: center; min-width: 48px; text-align: center; border-radius: 12px; padding: 4px 8px; display: flex; flex-direction: column; line-height: 1.1; }
+  .note-count b { font-size: 1.15rem; font-weight: 800; }
+  .note-count small { font-size: .7rem; font-weight: 700; opacity: .9; }
+  .note-card.pos .note-count { background: #1e7b45; color: #fff; }
+  .note-card.imp .note-count { background: #c26a12; color: #fff; }
   .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
   .notes-grid.compact { grid-template-columns: repeat(2, 1fr); gap: 6px; }
   .note-card { display: flex; gap: 10px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; border: 1px solid; transition: transform .2s, box-shadow .2s; animation: rise .35s ease both; }
@@ -662,13 +670,37 @@ function reportHead(title, sub) {
   return `<div class="report-head"><div><h2>${esc(title)}</h2><div>${sub}</div></div><div style="text-align:left"><strong>${esc(SCHOOL_NAME)}</strong><div class="muted">تاريخ الطباعة: <span dir="ltr">${today()}</span></div></div></div>`;
 }
 // الملاحظات الإيجابية وملاحظات التحسين (نص فقط، بلا نقاط)
+// الملاحظات مكدّسة: كل ملاحظة متكررة في بطاقة واحدة مع عدد مراتها وتاريخ آخرها (نص فقط، بلا نقاط)
+function groupNotes(list) {
+  const map = new Map();
+  for (const n of list) {
+    const k = String(n.text || '').replace(/\s+/g, ' ').trim();
+    if (!k) continue;
+    const g = map.get(k) || { text: k, count: 0, last: '', dates: [] };
+    g.count++; g.dates.push(n.date || '');
+    if (String(n.date || '') > g.last) g.last = String(n.date || '');
+    map.set(k, g);
+  }
+  return [...map.values()].sort((a, b) => b.last.localeCompare(a.last) || b.count - a.count);
+}
+function fmtDay(d) {
+  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${+m[3]}/${+m[2]}/${m[1]}` : '';
+}
 function notesHTML(notes, compact) {
   if (!notes || !notes.length) return '<p class="muted">لا توجد ملاحظات بعد.</p>';
-  const pos = notes.filter(n => n.type === 'pos'), imp = notes.filter(n => n.type !== 'pos');
-  const card = n => `<div class="note-card ${n.type === 'pos' ? 'pos' : 'imp'}"><span class="note-ic">${n.type === 'pos' ? '👍' : '✋'}</span>
-    <div><div class="note-text">${esc(n.text)}</div><div class="note-date" dir="ltr">${esc(n.date || '')}</div></div></div>`;
-  return `<div class="note-sum"><span class="nchip pos big">👍 ${pos.length} ملاحظة إيجابية</span><span class="nchip imp big">✋ ${imp.length} تحتاج تحسين</span></div>
-    <div class="notes-grid${compact ? ' compact' : ''}">${notes.map(card).join('')}</div>`;
+  const groups = [['pos', '👍', 'ملاحظات إيجابية'], ['imp', '✋', 'تحتاج تحسين']].map(([t, ic, title]) => {
+    const list = notes.filter(n => (n.type === 'pos') === (t === 'pos'));
+    return { t, ic, title, total: list.length, items: groupNotes(list) };
+  }).filter(g => g.total);
+  const card = (g, it) => `<div class="note-card ${g.t}" title="${esc(it.dates.map(fmtDay).filter(Boolean).join(' · '))}">
+      <span class="note-ic">${g.ic}</span>
+      <div class="note-body"><div class="note-text">${esc(it.text)}</div>
+        <div class="note-date">${it.count > 1 ? 'آخر مرة' : 'بتاريخ'} <span dir="ltr">${esc(fmtDay(it.last))}</span></div></div>
+      ${it.count > 1 ? `<span class="note-count"><b>${it.count}</b><small>${it.count === 2 ? 'مرتان' : it.count <= 10 ? 'مرات' : 'مرة'}</small></span>` : ''}</div>`;
+  return groups.map(g => `<div class="note-group">
+      <div class="note-group-head"><span class="nchip ${g.t} big">${g.ic} ${g.title}</span><span class="muted small">${g.total} ${g.total === 1 ? 'ملاحظة' : 'ملاحظات'}${g.items.length < g.total ? ` في ${g.items.length} ${g.items.length === 1 ? 'نوع' : 'أنواع'}` : ''}</span></div>
+      <div class="notes-grid${compact ? ' compact' : ''}">${g.items.map(it => card(g, it)).join('')}</div></div>`).join('');
 }
 function individualReportHTML(student, acts, grades, statuses = {}, notes = []) {
   const s = summarize(acts, grades, statuses);
