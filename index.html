@@ -113,6 +113,10 @@
     th, td { padding: 6px; }
   }
 
+  .danger-zone { border-color: #f0c4c0; background: #fffafa; }
+  .danger-zone h2 { color: var(--danger); }
+  .btn.danger.solid { background: var(--danger); color: #fff; border-color: var(--danger); }
+  .btn.danger.solid:hover { background: #8f1e18; color: #fff; }
   .setup-warn { background: #fff4e0; border: 1px solid #f0d199; color: #7a5410; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: .92rem; }
   /* ===== تصميم محسّن ===== */
   body { background:
@@ -408,6 +412,26 @@
         </div>
       </div>
       <div class="card">
+        <h2>النسخ الاحتياطي في GitHub</h2>
+        <p class="muted">تُحفظ كل نسخة في مجلد <span dir="ltr">backups</span> داخل مستودع البوابة نفسه، ومعها تاريخ ووقت حفظها. المستودع عام، لذلك تُشفَّر النسخة بكلمة مرور النسخ الاحتياطية فلا يستطيع أحد غيرك قراءة أسماء الطلاب أو أرقامهم السرية.</p>
+        <div class="row">
+          <div style="flex:2 1 230px"><label for="ghRepo">رابط المستودع</label><input id="ghRepo" dir="ltr" placeholder="https://github.com/majees/grades"></div>
+          <div style="flex:2 1 230px"><label for="ghToken">رمز الوصول من GitHub (Token)</label><input id="ghToken" type="password" dir="ltr" placeholder="github_pat_..." autocomplete="off"></div>
+          <div><label for="ghPass">كلمة مرور النسخ الاحتياطية</label><input id="ghPass" type="password" dir="ltr" autocomplete="new-password"></div>
+        </div>
+        <p class="hint">اكتب كلمة مرور النسخ في مكان آمن خارج البوابة: بدونها لا يمكن فتح أي نسخة. اترك الرمز وكلمة المرور فارغين إذا كانا محفوظين ولا تريد تغييرهما.</p>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+          <button class="btn secondary" onclick="saveGithub()">حفظ الإعدادات</button>
+          <button class="btn" onclick="backupNow()"><span class="ic" data-ic="report"></span>حفظ نسخة احتياطية الآن</button>
+        </div>
+        <p class="hint" id="ghInfo"></p>
+        <div class="row" style="align-items:center;margin-top:14px">
+          <h3 style="margin:0">النسخ المحفوظة</h3>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn secondary small" onclick="loadBackups()">تحديث القائمة</button></div>
+        </div>
+        <div class="table-wrap" style="margin-top:8px"><table id="backupsTable"></table></div>
+      </div>
+      <div class="card">
         <h2>نسخة في Google Sheets (مزامنة تلقائية)</h2>
         <p class="muted">بعد كل تعديل تُرسل البوابة نسخة من البيانات إلى جدول Google Sheets خلال ثوانٍ، دون أن تنتظر أنت. الجدول نسخة للمراجعة فقط: التعديل فيه لا يغيّر البوابة.</p>
         <div class="row">
@@ -427,6 +451,15 @@
           <div style="flex:3 1 260px"><label for="oldUrl">رابط /exec للنسخة القديمة</label><input id="oldUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"></div>
           <div><label for="oldTeacherPass">كلمة مرور المعلم في النسخة القديمة</label><input id="oldTeacherPass" type="password" dir="ltr"></div>
           <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="importOld()">نقل البيانات</button></div>
+        </div>
+      </div>
+      <div class="card danger-zone">
+        <h2>حذف جميع البيانات والبدء من جديد</h2>
+        <p>يحذف نهائياً كل الطلاب وأرقامهم السرية، والأنشطة، والدرجات، والرسائل. تبقى إعدادات المزامنة والنسخ الاحتياطي، وتبقى النسخ المحفوظة في GitHub كما هي. <strong>احفظ نسخة احتياطية قبل الحذف.</strong></p>
+        <div class="row">
+          <div style="flex:2 1 220px"><label for="wipeConfirm">للتأكيد اكتب: حذف جميع البيانات</label><input id="wipeConfirm" autocomplete="off"></div>
+          <div><label for="wipePass">كلمة مرور المعلم</label><input id="wipePass" type="password" dir="ltr" autocomplete="current-password"></div>
+          <div class="grow0" style="flex:0 0 auto"><button class="btn danger solid" onclick="deleteAll()">حذف جميع البيانات</button></div>
         </div>
       </div>
     </div>
@@ -696,6 +729,7 @@ function showTab(name) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name));
   if (name === 'grades') renderGradeSheet();
   if (name === 'reports') { renderClassReport(); }
+  if (name === 'settings') { renderGithubInfo().then(ok => { if (ok) loadBackups(); }); }
 }
 
 // ----- الطلاب -----
@@ -983,6 +1017,67 @@ async function syncNow() {
   if (r.ok) toast('تمت المزامنة مع Google Sheets', 'success'); else toast(r.error || 'فشلت المزامنة', 'error');
   renderSyncInfo();
 }
+// ----- النسخ الاحتياطي -----
+async function renderGithubInfo() {
+  const r = await window.DB.call('githubInfo');
+  if (!r.ok) return;
+  if (!$('ghRepo').value) $('ghRepo').value = r.repo;
+  $('ghToken').placeholder = r.hasToken ? 'محفوظ ✓' : 'github_pat_...';
+  $('ghPass').placeholder = r.hasPass ? 'محفوظة ✓' : '8 أحرف على الأقل';
+  $('ghInfo').textContent = r.repo && r.hasToken ? 'النسخ الاحتياطي مفعّل.' : 'النسخ الاحتياطي غير مفعّل بعد.';
+  return r.repo && r.hasToken;
+}
+async function saveGithub() {
+  const r = await api('saveGithub', { repo: $('ghRepo').value, token: $('ghToken').value, pass: $('ghPass').value });
+  if (!r.ok) return toast(r.error, 'error');
+  $('ghToken').value = ''; $('ghPass').value = '';
+  toast('تم حفظ إعدادات النسخ الاحتياطي، والاتصال بالمستودع يعمل', 'success');
+  await renderGithubInfo(); loadBackups();
+}
+async function backupNow() {
+  const r = await api('backupNow');
+  if (!r.ok) return toast(r.error, 'error');
+  toast(`تم حفظ نسخة احتياطية: ${r.label} (${r.counts.students} طالب، ${r.counts.activities} نشاط)`, 'success');
+  loadBackups();
+  return true;
+}
+let backupsCache = [];
+async function loadBackups() {
+  const r = await window.DB.call('listBackups');
+  if (!r.ok) { $('backupsTable').innerHTML = `<tr><td class="muted">${esc(r.error)}</td></tr>`; return; }
+  backupsCache = r.backups;
+  $('backupsTable').innerHTML = r.backups.length ? `<thead><tr><th>#</th><th>تاريخ ووقت النسخة</th><th class="num">الحجم</th><th>إجراءات</th></tr></thead><tbody>` +
+    r.backups.map((b, i) => `<tr><td>${i + 1}</td><td><span dir="ltr">${esc(b.label)}</span>${i === 0 ? ' <span class="pill done">الأحدث</span>' : ''}</td><td class="num"><span dir="ltr">${Math.max(1, Math.round(b.size / 1024))} KB</span></td>
+      <td style="white-space:nowrap"><button class="btn small" onclick="restoreBackup(${i})">استرجاع</button>
+      <button class="btn danger small" onclick="deleteBackup(${i})">حذف</button></td></tr>`).join('') + '</tbody>'
+    : '<tr><td class="muted">لا توجد نسخ محفوظة بعد.</td></tr>';
+}
+async function restoreBackup(i) {
+  const b = backupsCache[i]; if (!b) return;
+  if (!confirm(`استرجاع النسخة المحفوظة بتاريخ ${b.label}؟\n\nسيُستبدل كل ما في البوابة الآن (الطلاب والأنشطة والدرجات والرسائل) بمحتوى هذه النسخة.`)) return;
+  if (confirm('هل تريد حفظ نسخة احتياطية من الوضع الحالي أولاً، حتى تستطيع الرجوع إليه؟')) {
+    if (!(await backupNow())) return;
+  }
+  const r = await api('restoreBackup', { name: b.name });
+  if (!r.ok) return toast(r.error, 'error');
+  toast(`تم استرجاع نسخة ${r.label}: ${r.students} طالب، ${r.activities} نشاط، ${r.messages} رسالة`, 'success');
+}
+async function deleteBackup(i) {
+  const b = backupsCache[i]; if (!b) return;
+  if (!confirm(`حذف النسخة المحفوظة بتاريخ ${b.label} من GitHub نهائياً؟`)) return;
+  const r = await api('deleteBackup', { name: b.name, sha: b.sha });
+  if (!r.ok) return toast(r.error, 'error');
+  toast('تم حذف النسخة', 'success'); loadBackups();
+}
+async function deleteAll() {
+  if ($('wipeConfirm').value.trim() !== 'حذف جميع البيانات') return toast('اكتب عبارة التأكيد كما هي: حذف جميع البيانات', 'error');
+  if (!$('wipePass').value) return toast('اكتب كلمة مرور المعلم', 'error');
+  if (!confirm('هذا آخر تأكيد: سيُحذف كل الطلاب والأنشطة والدرجات والرسائل نهائياً. متابعة؟')) return;
+  const r = await api('deleteAll', { password: $('wipePass').value });
+  if (!r.ok) return toast(r.error, 'error');
+  $('wipeConfirm').value = ''; $('wipePass').value = '';
+  toast('تم حذف جميع البيانات. يمكنك البدء من جديد', 'success');
+}
 async function importOld() {
   if (!confirm('سيتم نقل كل البيانات من النسخة القديمة. البيانات التي لها نفس المعرّف ستُستبدل. هل تريد المتابعة؟')) return;
   const r = await api('importOld', { url: $('oldUrl').value, password: $('oldTeacherPass').value });
@@ -1092,6 +1187,7 @@ function errText(e) {
   if (/permission-denied/.test(code)) return 'لا تملك صلاحية لهذه العملية (تأكد من بريد المعلم في قواعد الحماية)';
   if (/requires-recent-login/.test(code)) return 'سجّل الخروج ثم الدخول مرة أخرى قبل تغيير كلمة المرور';
   if (/weak-password/.test(code)) return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
+  if (/^gh-|bad-backup-pass/.test(code)) return e.message;
   if (/unavailable|network/.test(code)) return 'تعذّر الاتصال. تحقق من الإنترنت';
   return 'حدث خطأ: ' + (e && e.message ? e.message : code);
 }
@@ -1107,7 +1203,7 @@ async function commitOps(ops) {
 
 // ---------- حالة المعلم ----------
 /** @type {any} */
-const T = { students: null, activities: null, grades: null, messages: null, unsubs: [], onData: null, sync: null, syncTimer: 0, lastSync: '' };
+const T = { students: null, activities: null, grades: null, messages: null, unsubs: [], onData: null, sync: null, syncTimer: 0, lastSync: '', github: null };
 
 function teacherData() {
   if (!T.students || !T.activities || !T.grades || !T.messages) return null;
@@ -1146,13 +1242,15 @@ function watchTeacher(onData, onError) {
       return {
         id: d.id, path: d.ref.path, studentId: m.sid || '', name: m.name || '', cls: m.cls || '', text: m.text || '',
         date: fmtDate(m.date), ts: date ? date.getTime() : 0,
-        status: STATUS_AR[/** @type {'new'} */ (m.status)] || 'جديدة', reply: m.reply || '', replyDate: fmtDate(m.replyDate)
+        status: STATUS_AR[/** @type {'new'} */ (m.status)] || 'جديدة', reply: m.reply || '', replyDate: fmtDate(m.replyDate),
+        raw: { status: m.status || 'new', replyTs: m.replyDate && typeof m.replyDate.toDate === 'function' ? m.replyDate.toDate().getTime() : 0 }
       };
     });
     emit();
   }, fail));
   // إعدادات المزامنة مع Google Sheets
   T.unsubs.push(onSnapshot(doc(db, 'config', 'sync'), s => { T.sync = s.exists() ? s.data() : null; }, () => {}));
+  T.unsubs.push(onSnapshot(doc(db, 'config', 'github'), s => { T.github = s.exists() ? s.data() : null; }, () => {}));
 }
 
 // يبني صفحة الطالب (المستند الذي يقرؤه الطالب برقمه السري)
@@ -1177,6 +1275,114 @@ async function portalOps(d, ids) {
   return ops;
 }
 function current() { const d = teacherData(); if (!d) throw new Error('البيانات لم تُحمّل بعد'); return d; }
+
+// ---------- التشفير (للنسخ الاحتياطية في مستودع عام) ----------
+/** @param {ArrayBuffer|Uint8Array} buf */
+const b64 = buf => { const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); };
+/** @param {string} str @returns {any} */
+const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+/** @param {string} pass @param {any} salt @param {number} iter */
+async function deriveKey(pass, salt, iter) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+/** @param {any} obj @param {string} pass */
+async function encryptJSON(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 200000;
+  const key = await deriveKey(pass, salt, iter);
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { kdf: 'PBKDF2-SHA256', iter, salt: b64(salt), iv: b64(iv), data: b64(ct) };
+}
+/** @param {any} box @param {string} pass */
+async function decryptJSON(box, pass) {
+  const key = await deriveKey(pass, unb64(box.salt), Number(box.iter));
+  try {
+    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.data));
+    return JSON.parse(new TextDecoder().decode(pt));
+  } catch (e) { throw Object.assign(new Error('كلمة مرور النسخة الاحتياطية غير صحيحة'), { code: 'bad-backup-pass' }); }
+}
+
+// ---------- GitHub (النسخ الاحتياطية في المستودع) ----------
+const BACKUP_DIR = 'backups';
+function gh() {
+  const g = T.github;
+  if (!g || !g.owner || !g.repo || !g.token) throw Object.assign(new Error('اضبط إعدادات النسخ الاحتياطي في GitHub أولاً'), { code: 'gh-config' });
+  return g;
+}
+/** @param {string} path @param {RequestInit & {raw?: boolean}} [opts] */
+async function ghFetch(path, opts = {}) {
+  const g = gh();
+  const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}${path}`, {
+    ...opts,
+    headers: { Authorization: 'Bearer ' + g.token, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  if (res.status === 401) throw Object.assign(new Error('رمز GitHub غير صالح أو انتهت صلاحيته'), { code: 'gh-auth' });
+  if (res.status === 403) throw Object.assign(new Error('رمز GitHub لا يملك صلاحية الكتابة في هذا المستودع'), { code: 'gh-perm' });
+  return res;
+}
+/** @param {string} url */
+function parseRepo(url) {
+  const m = String(url || '').trim().replace(/\.git$/, '').match(/(?:github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)\/?$/);
+  return m ? { owner: m[1], repo: m[2] } : null;
+}
+/** @param {Date} d */
+function stamp(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`; }
+/** @param {string} name */
+function stampLabel(name) {
+  const m = name.match(/(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
+  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}` : name;
+}
+// كل البيانات بصيغة قابلة للاسترجاع
+function snapshotData() {
+  const d = current();
+  return {
+    students: d.students.map(s => ({ id: s.id, name: s.name, cls: s.cls, pin: s.password })),
+    activities: d.activities.map(a => ({ id: a.id, name: a.name, max: a.max, classes: a.classes, date: a.date })),
+    grades: d.grades,
+    messages: (T.messages || []).map((/** @type {any} */ m) => ({ id: m.id, sid: m.studentId, name: m.name, cls: m.cls, text: m.text, ts: m.ts, status: m.raw.status, reply: m.reply, replyTs: m.raw.replyTs }))
+  };
+}
+// يحذف كل بيانات البوابة (الطلاب، الأنشطة، الدرجات، صفحات الطلاب، الرسائل). الإعدادات تبقى.
+async function wipeAll() {
+  const ops = [];
+  for (const col of ['students', 'activities', 'grades']) {
+    const snap = await getDocs(collection(db, col));
+    snap.docs.forEach(d => ops.push((/** @type {any} */ b) => b.delete(d.ref)));
+  }
+  const msgs = await getDocs(collectionGroup(db, 'messages'));
+  msgs.docs.forEach(d => ops.push((/** @type {any} */ b) => b.delete(d.ref)));
+  const portals = await getDocs(collection(db, 'portal'));
+  portals.docs.forEach(d => ops.push((/** @type {any} */ b) => b.delete(d.ref)));
+  await commitOps(ops);
+  return ops.length;
+}
+/** @param {any} data */
+async function writeAll(data) {
+  const students = data.students.map((/** @type {any} */ s) => ({ id: s.id, name: s.name, cls: s.cls, password: s.pin || '' }));
+  const activities = data.activities;
+  /** @type {Record<string, Record<string, number>>} */ const grades = data.grades || {};
+  const ops = [];
+  students.forEach((/** @type {any} */ s) => ops.push((/** @type {any} */ b) => b.set(doc(db, 'students', s.id), { name: s.name, cls: s.cls, pin: s.password })));
+  activities.forEach((/** @type {any} */ a) => {
+    /** @type {Record<string, number>} */ const scores = {};
+    Object.keys(grades).forEach(sid => { if (grades[sid][a.id] !== undefined) scores[sid] = Number(grades[sid][a.id]); });
+    ops.push((/** @type {any} */ b) => b.set(doc(db, 'activities', a.id), { name: a.name, max: Number(a.max), classes: a.classes || ALL, date: a.date || '' }));
+    ops.push((/** @type {any} */ b) => b.set(doc(db, 'grades', a.id), { scores }));
+  });
+  ops.push(...await portalOps({ students, activities, grades }, null));
+  const byId = Object.fromEntries(students.map((/** @type {any} */ s) => [s.id, s]));
+  for (const m of data.messages || []) {
+    const s = byId[m.sid];
+    if (!s || !s.password) continue;
+    const key = await keyOf(s.password);
+    ops.push((/** @type {any} */ b) => b.set(doc(db, 'portal', key, 'messages', m.id), {
+      text: m.text, sid: s.id, name: s.name, cls: s.cls, date: new Date(m.ts || Date.now()),
+      status: m.status || 'read', reply: m.reply || '', replyDate: m.replyTs ? new Date(m.replyTs) : ''
+    }));
+  }
+  await commitOps(ops);
+  return { students: students.length, activities: activities.length, messages: (data.messages || []).length };
+}
 
 // ---------- المزامنة مع Google Sheets (اختيارية) ----------
 function scheduleSync() {
@@ -1437,6 +1643,87 @@ const actions = {
   },
   async syncNow() { return syncNow(); },
   async syncInfo() { return { ok: true, url: (T.sync && T.sync.url) || '', key: (T.sync && T.sync.key) || '', last: T.lastSync }; },
+
+  // ----- النسخ الاحتياطي في GitHub -----
+  async saveGithub(p) {
+    const r = parseRepo(p.repo);
+    if (!r) return { ok: false, error: 'اكتب رابط المستودع مثل https://github.com/majees/grades' };
+    const prev = T.github || {};
+    const token = String(p.token || '').trim() || prev.token || '';
+    const pass = String(p.pass || '') || prev.pass || '';
+    if (!token) return { ok: false, error: 'الصق رمز الوصول (Token) من GitHub' };
+    if (pass.length < 8) return { ok: false, error: 'كلمة مرور النسخ الاحتياطية 8 أحرف على الأقل' };
+    T.github = { owner: r.owner, repo: r.repo, token, pass };
+    const res = await ghFetch('');
+    if (res.status === 404) return { ok: false, error: 'المستودع غير موجود، أو الرمز لا يملك صلاحية عليه' };
+    const info = await res.json();
+    if (info.permissions && info.permissions.push === false) return { ok: false, error: 'الرمز لا يملك صلاحية الكتابة (Contents: Read and write)' };
+    const b = writeBatch(db);
+    b.set(doc(db, 'config', 'github'), T.github);
+    await b.commit();
+    return { ok: true };
+  },
+  async githubInfo() {
+    const g = T.github || {};
+    return { ok: true, repo: g.owner ? `https://github.com/${g.owner}/${g.repo}` : '', hasToken: !!g.token, hasPass: !!g.pass };
+  },
+  async backupNow() {
+    const g = gh();
+    const data = snapshotData();
+    const now = new Date();
+    const name = `backup-${stamp(now)}.json`;
+    const file = {
+      app: 'dirar-grades-portal', version: 1, createdAt: now.toISOString(), createdLocal: stampLabel(name),
+      counts: { students: data.students.length, activities: data.activities.length, messages: data.messages.length },
+      encrypted: await encryptJSON(data, g.pass)
+    };
+    const content = b64(new TextEncoder().encode(JSON.stringify(file)));
+    const res = await ghFetch(`/contents/${BACKUP_DIR}/${name}`, { method: 'PUT', body: JSON.stringify({ message: 'نسخة احتياطية ' + file.createdLocal, content }) });
+    if (!res.ok) return { ok: false, error: 'فشل حفظ النسخة في GitHub (' + res.status + ')' };
+    return { ok: true, name, label: file.createdLocal, counts: file.counts };
+  },
+  async listBackups() {
+    const res = await ghFetch(`/contents/${BACKUP_DIR}`);
+    if (res.status === 404) return { ok: true, backups: [] };
+    if (!res.ok) return { ok: false, error: 'تعذّر قراءة قائمة النسخ (' + res.status + ')' };
+    const items = await res.json();
+    const backups = (Array.isArray(items) ? items : []).filter((/** @type {any} */ f) => f.type === 'file' && /^backup-.*\.json$/.test(f.name))
+      .map((/** @type {any} */ f) => ({ name: f.name, label: stampLabel(f.name), size: f.size, sha: f.sha }))
+      .sort((/** @type {any} */ a, /** @type {any} */ b) => b.name.localeCompare(a.name));
+    return { ok: true, backups };
+  },
+  async readBackup(p) {
+    const res = await ghFetch(`/contents/${BACKUP_DIR}/${encodeURIComponent(p.name)}`, { raw: true });
+    if (!res.ok) return { ok: false, error: 'تعذّر تنزيل النسخة (' + res.status + ')' };
+    const file = await res.json();
+    if (file.app !== 'dirar-grades-portal' || !file.encrypted) return { ok: false, error: 'هذا الملف ليس نسخة احتياطية من البوابة' };
+    return { ok: true, file };
+  },
+  async restoreBackup(p) {
+    const r = await actions.readBackup(p);
+    if (!r.ok) return r;
+    const pass = String(p.pass || '') || (T.github && T.github.pass) || '';
+    const data = await decryptJSON(r.file.encrypted, pass);
+    await wipeAll();
+    const counts = await writeAll(data);
+    scheduleSync();
+    return { ok: true, label: r.file.createdLocal, ...counts };
+  },
+  async deleteBackup(p) {
+    const res = await ghFetch(`/contents/${BACKUP_DIR}/${encodeURIComponent(p.name)}`, { method: 'DELETE', body: JSON.stringify({ message: 'حذف نسخة احتياطية', sha: p.sha }) });
+    if (!res.ok) return { ok: false, error: 'تعذّر حذف النسخة (' + res.status + ')' };
+    return { ok: true };
+  },
+
+  // ----- حذف جميع البيانات -----
+  async deleteAll(p) {
+    const user = auth.currentUser;
+    if (!user || !user.email) return { ok: false, error: 'سجّل الدخول أولاً' };
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, String(p.password || '')));
+    const n = await wipeAll();
+    scheduleSync();
+    return { ok: true, deleted: n };
+  },
 
   // نقل البيانات مرة واحدة من النسخة القديمة (Google Apps Script)
   async importOld(p) {
