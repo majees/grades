@@ -3,1467 +3,274 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0f5c4d">
 <title>بوابة الدرجات — مدرسة ضرار بن الخطاب للبنين</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<script>
-  // ===== الصق هنا إعدادات مشروعك من Firebase (Project settings ← Your apps ← Config) =====
-  window.FIREBASE_CONFIG = {
-    apiKey: 'AIzaSyCWQAPEIyVMiQvwsTsjl3dQA4_ueswk-lc',
-    authDomain: 'dirar-grades.firebaseapp.com',
-    projectId: 'dirar-grades',
-    appId: '1:1003090635059:web:178c24af3b0214c156b646'
-  };
-  const SCHOOL_NAME = 'مدرسة ضرار بن الخطاب للبنين';
-  // اختياري: ارفع صورة للمدرسة أو شعارها إلى نفس مستودع GitHub واكتب اسم الملف هنا (مثال: 'school.jpg')
-  // إذا تُركت فارغة تظهر الرسومات المرفقة بدلاً منها
-  const SCHOOL_PHOTO = '';
-  const SCHOOL_LOGO = '';
-</script>
 <style>
   :root {
     --ink: #1d2a33; --muted: #5d6b75; --line: #dfe5e8; --bg: #f4f6f5; --card: #ffffff;
-    --brand: #0f5c4d; --brand-2: #e7f1ee; --accent: #b8862b; --danger: #b3261e; --ok: #1e7b45;
+    --brand: #0f5c4d; --brand-2: #e7f1ee; --accent: #b8862b; --accent-2: #fbf3e2; --danger: #b3261e; --ok: #1e7b45; --warn: #b45309;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Tajawal', Tahoma, sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; }
-  button, input, select, textarea { font: inherit; }
-  header.top { background: var(--brand); color: #fff; padding: 14px 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-  header.top h1 { margin: 0; font-size: 1.15rem; font-weight: 800; }
-  header.top .sub { font-size: .85rem; opacity: .85; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 14px 60px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px; margin-bottom: 16px; }
-  .card h2 { margin: 0 0 12px; font-size: 1.1rem; color: var(--brand); }
-  .card h3 { margin: 0 0 8px; font-size: 1rem; }
+  button, input { font: inherit; }
+  header.top { background: var(--brand); color: #fff; padding: 12px 18px; display: flex; align-items: center; gap: 12px; }
+  header.top .logo { width: 40px; height: 40px; border-radius: 12px; background: rgba(255,255,255,.14); display: grid; place-items: center; font-size: 1.4rem; flex: none; }
+  header.top h1 { margin: 0; font-size: 1.08rem; font-weight: 800; line-height: 1.3; }
+  header.top .sub { font-size: .82rem; opacity: .85; font-weight: 500; }
+  header.top .grow { flex: 1; }
+  main { max-width: 860px; margin: 0 auto; padding: 18px 14px 60px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-bottom: 14px; }
   .hidden { display: none !important; }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
-  .row > * { flex: 1 1 160px; }
-  label { display: block; font-size: .88rem; color: var(--muted); margin-bottom: 4px; font-weight: 500; }
-  input, select, textarea { width: 100%; padding: 9px 11px; border: 1px solid #c9d2d6; border-radius: 8px; background: #fff; color: var(--ink); }
-  input:focus, select:focus, textarea:focus { outline: 2px solid var(--brand); outline-offset: 0; border-color: var(--brand); }
-  textarea { min-height: 110px; resize: vertical; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 8px; cursor: pointer; font-weight: 700; white-space: nowrap; }
-  .btn:hover { filter: brightness(1.08); }
-  .btn.secondary { background: #fff; color: var(--brand); }
-  .btn.danger { background: #fff; color: var(--danger); border-color: #e3b5b2; }
-  .btn.small { padding: 4px 10px; font-size: .85rem; font-weight: 500; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 16px; border: 1px solid var(--brand); background: var(--brand); color: #fff; border-radius: 10px; cursor: pointer; font-weight: 700; }
+  .btn.sec { background: #fff; color: var(--brand); }
+  .btn.ghost { background: transparent; border-color: rgba(255,255,255,.5); color: #fff; padding: 6px 12px; font-size: .88rem; }
   .btn:disabled { opacity: .55; cursor: wait; }
-  .grow0 { flex: 0 0 auto !important; }
-  /* بوابة الدخول */
-  .login-wrap { max-width: 440px; margin: 30px auto; }
-  .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--line); margin-bottom: 16px; flex-wrap: wrap; }
-  .tabs button { border: 0; background: none; padding: 10px 14px; cursor: pointer; color: var(--muted); font-weight: 700; border-bottom: 3px solid transparent; margin-bottom: -2px; }
-  .tabs button.active { color: var(--brand); border-bottom-color: var(--brand); }
-  .pin { font-size: 1.6rem; letter-spacing: .4em; text-align: center; direction: ltr; }
-  /* جداول */
-  .table-wrap { overflow-x: auto; }
-  table { width: 100%; border-collapse: collapse; font-size: .93rem; }
-  th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: right; vertical-align: middle; }
-  th { background: var(--brand-2); color: var(--brand); font-weight: 700; white-space: nowrap; }
-  td.num, th.num { text-align: center; }
-  tbody tr:hover { background: #fafcfb; }
-  .grade-input { width: 90px; text-align: center; direction: ltr; }
-  .grade-input.bad { border-color: var(--danger); background: #fdf0ef; }
-  .pw { font-family: monospace; font-size: 1.05rem; direction: ltr; display: inline-block; letter-spacing: .1em; }
-  /* ملخص */
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-  .stat { background: var(--brand-2); border-radius: 10px; padding: 12px; }
-  .stat .v { font-size: 1.5rem; font-weight: 800; color: var(--brand); }
-  .stat .l { font-size: .85rem; color: var(--muted); }
-  .badge { display: inline-block; background: var(--danger); color: #fff; border-radius: 99px; padding: 0 7px; font-size: .75rem; margin-inline-start: 4px; }
-  .pill { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: .8rem; background: #eef1f2; color: var(--muted); }
-  .pill.new { background: #fdecea; color: var(--danger); }
-  .pill.done { background: #e6f4ec; color: var(--ok); }
-  .msg { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
-  .msg .meta { font-size: .82rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .msg .reply { background: var(--brand-2); border-radius: 8px; padding: 8px 10px; margin-top: 8px; }
-  .checks { display: flex; flex-wrap: wrap; gap: 8px; }
-  .checks label { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 8px; padding: 5px 10px; color: var(--ink); cursor: pointer; margin: 0; }
-  .checks input { width: auto; }
-  .hint { font-size: .85rem; color: var(--muted); margin: 6px 0 0; }
-  .muted { color: var(--muted); }
-  .dirty { color: var(--accent); font-weight: 700; }
-  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 8px; z-index: 50; max-width: 90vw; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
-  #toast.error { background: var(--danger); }
-  #toast.success { background: var(--ok); }
-  #loader { position: fixed; top: 0; right: 0; left: 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--brand)); animation: load 1s linear infinite; z-index: 60; }
-  @keyframes load { from { opacity: .4; } 50% { opacity: 1; } to { opacity: .4; } }
-  /* منطقة الطباعة */
-  #print-area { display: none; }
-  .report { page-break-after: always; break-after: page; padding: 10px 4px; }
-  .report:last-child { page-break-after: auto; break-after: auto; }
-  .report-head { display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid var(--brand); padding-bottom: 8px; margin-bottom: 12px; }
-  .report-head h2 { margin: 0; color: var(--brand); font-size: 1.2rem; }
-  .sign { display: flex; justify-content: space-between; margin-top: 40px; font-size: .9rem; }
-  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .login-card { border: 1.5px dashed #888; border-radius: 8px; padding: 10px; text-align: center; break-inside: avoid; font-size: .85rem; }
-  .login-card .pw { font-size: 1.4rem; font-weight: 800; }
+  /* الدخول */
+  .login { max-width: 420px; margin: 24px auto; }
+  .hero { text-align: center; padding: 8px 6px 18px; }
+  .hero .big { font-size: 3rem; }
+  .hero h2 { margin: 6px 0 4px; font-size: 1.35rem; color: var(--brand); }
+  .hero p { margin: 0; color: var(--muted); }
+  label { display: block; font-size: .9rem; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
+  input.pin { width: 100%; padding: 12px; border: 1.5px solid #c9d2d6; border-radius: 12px; font-size: 1.7rem; letter-spacing: .45em; text-align: center; direction: ltr; background: #fff; }
+  input.pin:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+  .check { display: flex; align-items: center; gap: 8px; margin: 12px 0; color: var(--muted); font-size: .92rem; }
+  .err { color: var(--danger); min-height: 1.5em; text-align: center; font-size: .92rem; margin-top: 8px; }
+  .hint { color: var(--muted); font-size: .85rem; margin: 8px 0 0; }
+  /* الطالب */
+  .banner { display: flex; align-items: center; gap: 16px; background: linear-gradient(135deg, var(--brand), #13735f); color: #fff; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .av { width: 78px; height: 78px; border-radius: 50%; background: rgba(255,255,255,.18); display: grid; place-items: center; font-size: 1.8rem; font-weight: 800; flex: none; overflow: hidden; border: 3px solid rgba(255,255,255,.55); }
+  .av img { width: 100%; height: 100%; object-fit: cover; }
+  .banner h2 { margin: 0; font-size: 1.3rem; }
+  .banner .meta { opacity: .9; font-size: .92rem; }
+  .subj-tabs { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 10px; scrollbar-width: thin; }
+  .subj-tabs button { flex: none; border: 1.5px solid var(--line); background: #fff; color: var(--ink); padding: 8px 16px; border-radius: 999px; cursor: pointer; font-weight: 700; white-space: nowrap; }
+  .subj-tabs button.on { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .subhead { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .subhead h3 { margin: 0; font-size: 1.2rem; color: var(--brand); }
+  .subhead .t { color: var(--muted); font-size: .9rem; }
+  .seg { display: flex; background: var(--brand-2); border-radius: 12px; padding: 4px; margin-bottom: 14px; }
+  .seg button { flex: 1; border: 0; background: transparent; padding: 8px 6px; border-radius: 9px; font-weight: 700; color: var(--muted); cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--brand); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+  .seg .n { display: inline-block; min-width: 20px; padding: 0 6px; margin-inline-start: 4px; border-radius: 999px; background: rgba(15,92,77,.12); font-size: .78rem; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th { font-size: .85rem; color: var(--muted); font-weight: 700; background: #fafbfb; }
+  td.num, th.num { text-align: center; white-space: nowrap; }
+  .score { font-weight: 800; font-size: 1.05rem; }
+  .lbl { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: .85rem; font-weight: 700; }
+  .lbl.A { background: #fde8e7; color: var(--danger); } .lbl.L { background: #fff3dc; color: var(--warn); } .lbl.E { background: #eef0f2; color: #475569; }
+  .lbl.none { background: #f1f4f5; color: var(--muted); font-weight: 500; }
+  tr.total td { border-bottom: 0; background: var(--accent-2); font-weight: 800; }
+  tr.total td:first-child { border-radius: 0 10px 10px 0; } tr.total td:last-child { border-radius: 10px 0 0 10px; }
+  .total-big { font-size: 1.35rem; color: var(--accent); }
+  .empty { text-align: center; color: var(--muted); padding: 22px 8px; }
+  .note { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .note:last-child { border-bottom: 0; }
+  .note .ic { font-size: 1.2rem; }
+  .note .x { flex: 1; }
+  .note .d { color: var(--muted); font-size: .82rem; }
+  .note .cnt { background: var(--brand-2); color: var(--brand); border-radius: 999px; padding: 0 10px; font-weight: 800; font-size: .85rem; }
+  .note.imp .cnt { background: #fff3dc; color: var(--warn); }
+  .foot { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 18px; }
+  .print-only { display: none; }
+  @media (max-width: 520px) { th, td { padding: 9px 5px; font-size: .92rem; } .av { width: 64px; height: 64px; } }
   @media print {
-    body { background: #fff; }
-    body > *:not(#print-area) { display: none !important; }
-    #print-area { display: block !important; }
-    th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    table { font-size: 11pt; }
+    header.top, .no-print, .subj-tabs, .seg { display: none !important; }
+    body { background: #fff; } main { padding: 0; max-width: none; }
+    .card { border: 0; padding: 0 0 10px; break-inside: avoid; }
+    .banner { background: #fff !important; color: #000; border: 1px solid #999; }
+    .av { border-color: #999; }
+    .print-only { display: block; }
+    .panel { display: block !important; }
+    .subj { break-inside: avoid; margin-bottom: 16px; }
   }
-  @media (max-width: 600px) {
-    .tabs button { padding: 8px 9px; font-size: .9rem; }
-    th, td { padding: 6px; }
-  }
-
-  .banner-note { margin-top: 6px; font-size: .88rem; background: rgba(255,255,255,.14); border-radius: 10px; padding: 6px 10px; display: inline-block; }
-  .info-card { display: flex; gap: 12px; align-items: center; background: linear-gradient(150deg, #f2f8f6, #e9f3ef); }
-  .stpill { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: .82rem; font-weight: 700; }
-  .st-a { background: #fdecea; color: #b3261e; } .st-l { background: #fff4e0; color: #8a5a00; } .st-e { background: #eef1f2; color: #5d6b75; }
-  .nchip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 99px; font-size: .8rem; font-weight: 700; white-space: nowrap; }
-  .nchip.pos { background: #e6f4ec; color: #1e7b45; } .nchip.imp { background: #fff1e6; color: #b35a00; }
-  .nchip.big { font-size: .9rem; padding: 5px 12px; }
-  .note-group + .note-group { margin-top: 16px; }
-  .note-group-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-  .small { font-size: .85rem; }
-  .note-body { flex: 1; min-width: 0; }
-  .note-count { flex: 0 0 auto; align-self: center; min-width: 48px; text-align: center; border-radius: 12px; padding: 4px 8px; display: flex; flex-direction: column; line-height: 1.1; }
-  .note-count b { font-size: 1.15rem; font-weight: 800; }
-  .note-count small { font-size: .7rem; font-weight: 700; opacity: .9; }
-  .note-card.pos .note-count { background: #1e7b45; color: #fff; }
-  .note-card.imp .note-count { background: #c26a12; color: #fff; }
-  .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-  .notes-grid.compact { grid-template-columns: repeat(2, 1fr); gap: 6px; }
-  .note-card { display: flex; gap: 10px; align-items: flex-start; border-radius: 14px; padding: 12px 14px; border: 1px solid; transition: transform .2s, box-shadow .2s; animation: rise .35s ease both; }
-  .note-card:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0,0,0,.06); }
-  .note-card.pos { background: linear-gradient(150deg, #f1faf4, #e3f4e9); border-color: #c4e6d0; }
-  .note-card.imp { background: linear-gradient(150deg, #fff8f1, #ffeedd); border-color: #f5d6b5; }
-  .note-ic { font-size: 1.35rem; line-height: 1; width: 38px; height: 38px; border-radius: 12px; background: #fff; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
-  .note-text { font-weight: 700; color: var(--ink); }
-  .note-card.pos .note-text { color: #17603a; } .note-card.imp .note-text { color: #8f4a00; }
-  .note-date { font-size: .78rem; color: var(--muted); margin-top: 2px; text-align: right; }
-  @media print { .note-card { break-inside: avoid; animation: none; } .note-ic { box-shadow: none; } }
-  .danger-zone { border-color: #f0c4c0; background: #fffafa; }
-  .danger-zone h2 { color: var(--danger); }
-  .btn.danger.solid { background: var(--danger); color: #fff; border-color: var(--danger); }
-  .btn.danger.solid:hover { background: #8f1e18; color: #fff; }
-  .setup-warn { background: #fff4e0; border: 1px solid #f0d199; color: #7a5410; border-radius: 10px; padding: 10px 12px; margin-bottom: 14px; font-size: .92rem; }
-  /* ===== تصميم محسّن ===== */
-  body { background:
-    radial-gradient(circle at 100% 0, rgba(15,92,77,.10), transparent 40%),
-    radial-gradient(circle at 0 100%, rgba(184,134,43,.10), transparent 35%),
-    #f3f6f4; min-height: 100vh; }
-  header.top { background: linear-gradient(120deg, #0b4a3e, #0f5c4d 55%, #17806a); box-shadow: 0 4px 18px rgba(11,74,62,.25); position: sticky; top: 0; z-index: 30; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .logo { width: 46px; height: 46px; display: inline-flex; border-radius: 12px; background: rgba(255,255,255,.12); padding: 4px; }
-  .logo svg, .logo img { width: 100%; height: 100%; object-fit: contain; }
-  .card { border-radius: 16px; box-shadow: 0 2px 10px rgba(20,40,35,.05); border-color: #e3e9e6; animation: rise .35s ease both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-  .ic { display: inline-flex; line-height: 0; }
-  .hero-art svg, .banner-art svg, .logo svg { direction: ltr; }
-  .kicker { display: inline-block; font-family: Arial, sans-serif; font-weight: 700; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); direction: ltr; unicode-bidi: isolate; }
-  /* واجهة الدخول */
-  .login-wrap { max-width: 980px; display: grid; grid-template-columns: 1.25fr 1fr; gap: 20px; align-items: stretch; margin: 26px auto; }
-  .hero { background: linear-gradient(160deg, #ffffff, #e9f3ef); border: 1px solid #dce8e3; border-radius: 20px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; animation: rise .4s ease both; }
-  .hero-art svg, .hero-art img { width: 100%; max-height: 260px; display: block; border-radius: 14px; object-fit: cover; }
-  .hero-art svg { animation: float 6s ease-in-out infinite; }
-  @keyframes float { 50% { transform: translateY(-6px); } }
-  .hero-text h2 { margin: 6px 0 4px; color: var(--brand); font-size: 1.45rem; font-weight: 800; }
-  .hero-text p { margin: 0 0 10px; color: var(--muted); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; justify-content: flex-end; }
-  .chips span { font-family: Arial, sans-serif; font-size: .8rem; font-weight: 700; padding: 4px 11px; border-radius: 99px; background: #fff; border: 1px solid #d5e3dd; color: var(--brand); transition: transform .2s; }
-  .chips span:nth-child(2) { color: #c8413b; } .chips span:nth-child(3) { color: #2f7fbf; } .chips span:nth-child(4) { color: #b8862b; }
-  .chips span:hover { transform: translateY(-2px) rotate(-2deg); }
-  .login-card-box { align-self: center; padding: 24px; }
-  .seg { display: flex; background: #edf2f0; border-radius: 12px; padding: 4px; gap: 4px; margin-bottom: 18px; }
-  .seg button { flex: 1; border: 0; background: none; padding: 10px; border-radius: 9px; cursor: pointer; font-weight: 700; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 6px; position: relative; overflow: hidden; transition: background .25s, color .25s, box-shadow .25s; }
-  .seg button.active { background: #fff; color: var(--brand); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
-  .seg button:hover:not(.active) { color: var(--brand); }
-  /* لافتات */
-  .banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; background: linear-gradient(120deg, #0f5c4d, #1b8a72); color: #fff; border-radius: 18px; padding: 18px 22px; margin-bottom: 16px; overflow: hidden; position: relative; animation: rise .35s ease both; }
-  .banner::after { content: 'A  B  C  D  E'; position: absolute; left: 18%; bottom: -14px; font: 800 64px Arial, sans-serif; color: rgba(255,255,255,.06); letter-spacing: .1em; direction: ltr; pointer-events: none; white-space: nowrap; }
-  .banner h2 { margin: 2px 0; font-size: 1.35rem; font-weight: 800; color: #fff; }
-  .banner .kicker { color: #f4c95d; }
-  .banner-art { width: 170px; flex: 0 0 auto; }
-  .banner-art svg { width: 100%; display: block; animation: float 6s ease-in-out infinite; }
-  /* التبويبات */
-  #teacherTabs { border: 0; gap: 6px; background: #fff; border: 1px solid #e3e9e6; border-radius: 14px; padding: 6px; }
-  #teacherTabs button { border-radius: 10px; border-bottom: 0; margin: 0; display: inline-flex; align-items: center; gap: 6px; position: relative; overflow: hidden; transition: background .2s, color .2s, transform .15s; }
-  #teacherTabs button:hover { background: var(--brand-2); color: var(--brand); }
-  #teacherTabs button.active { background: var(--brand); color: #fff; box-shadow: 0 3px 10px rgba(15,92,77,.3); }
-  /* الأزرار التفاعلية */
-  .btn { position: relative; overflow: hidden; border-radius: 10px; transition: transform .15s ease, box-shadow .2s ease, background .2s, color .2s; box-shadow: 0 2px 6px rgba(15,92,77,.18); }
-  .btn:hover { filter: none; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(15,92,77,.28); background: #0c4f42; }
-  .btn.secondary:hover { background: var(--brand-2); color: var(--brand); }
-  .btn.danger:hover { background: #fdecea; color: var(--danger); box-shadow: 0 6px 14px rgba(179,38,30,.18); }
-  .btn:active { transform: translateY(0) scale(.96); box-shadow: 0 1px 3px rgba(0,0,0,.15); }
-  .btn:focus-visible, .seg button:focus-visible, #teacherTabs button:focus-visible { outline: 3px solid #f4c95d; outline-offset: 2px; }
-  .btn.big { padding: 12px 16px; font-size: 1.05rem; }
-  .btn.ghost { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.35); color: #fff; box-shadow: none; }
-  .btn.ghost:hover { background: rgba(255,255,255,.22); }
-  .ripple { position: absolute; border-radius: 50%; background: currentColor; opacity: .25; transform: scale(0); animation: rip .6s ease-out; pointer-events: none; }
-  .btn:not(.secondary):not(.danger):not(.ghost) .ripple { background: #fff; }
-  @keyframes rip { to { transform: scale(2.6); opacity: 0; } }
-  .btn.busy { color: transparent !important; pointer-events: none; }
-  .btn.busy > * { visibility: hidden; }
-  .btn.busy::after { content: ''; position: absolute; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.5); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
-  .btn.secondary.busy::after, .btn.danger.busy::after { border-color: rgba(15,92,77,.25); border-top-color: var(--brand); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  /* إحصاءات وجداول */
-  .stat { display: flex; align-items: center; gap: 12px; background: linear-gradient(150deg, #f2f8f6, #e6f1ed); border: 1px solid #dce9e4; transition: transform .2s, box-shadow .2s; }
-  .stat:hover { transform: translateY(-2px); box-shadow: 0 6px 14px rgba(15,92,77,.1); }
-  .stat-ic { width: 40px; height: 40px; border-radius: 12px; background: #fff; color: var(--brand); display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
-  .stat:nth-child(2) .stat-ic { color: var(--ok); } .stat:nth-child(3) .stat-ic { color: var(--accent); }
-  .score { display: inline-block; min-width: 42px; padding: 2px 10px; border-radius: 99px; background: var(--brand-2); color: var(--brand); font-weight: 800; }
-  table { border-radius: 12px; overflow: hidden; }
-  tbody tr { transition: background .15s; }
-  tbody tr:hover { background: #f4faf7; }
-  input, select, textarea { border-radius: 10px; transition: border-color .2s, box-shadow .2s; }
-  input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(15,92,77,.15); }
-  .checks label { transition: background .2s, border-color .2s; }
-  .checks label:hover { background: var(--brand-2); border-color: #bcd6cd; }
-  .msg { transition: box-shadow .2s; } .msg:hover { box-shadow: 0 4px 12px rgba(0,0,0,.06); }
-  #toast { border-radius: 12px; animation: rise .25s ease both; }
-  @media (max-width: 820px) {
-    .login-wrap { grid-template-columns: 1fr; margin-top: 14px; }
-    .login-card-box { order: -1; }
-    .hero-art svg { max-height: 190px; }
-    .banner-art { width: 110px; }
-  }
-  @media (max-width: 520px) { .banner-art { display: none; } }
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-  @media print { .report .stat-ic { display: none; } .score { background: none; padding: 0; } }
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand">
-    <span class="logo" id="logoBox"></span>
-    <div>
-      <h1 id="schoolTitle">بوابة الدرجات</h1>
-      <div class="sub" id="headerSub">مدرسة ضرار بن الخطاب للبنين</div>
-    </div>
-  </div>
-  <button id="logoutBtn" class="btn ghost small hidden" onclick="logout()"><span class="ic" data-ic="logout"></span>تسجيل الخروج</button>
+  <div class="logo">🏫</div>
+  <div class="grow"><h1 id="schoolName">مدرسة ضرار بن الخطاب للبنين</h1><div class="sub">بوابة الدرجات للطلاب وأولياء الأمور</div></div>
+  <button id="outBtn" class="btn ghost hidden" onclick="logout()">خروج</button>
 </header>
-<div id="loader" class="hidden"></div>
-<div id="toast" class="hidden"></div>
-
 <main>
-  <!-- ========== صفحة الدخول ========== -->
-  <section id="loginView" class="login-wrap">
-    <div class="hero">
-      <div class="hero-art" id="heroArt"></div>
-      <div class="hero-text">
-        <span class="kicker">English Language · Grade Portal</span>
-        <h2>أهلاً بكم في بوابة الدرجات</h2>
-        <p>تابع درجات الأنشطة والاختبارات وتواصل مع المعلم بسهولة، من الحاسوب أو الهاتف.</p>
-        <div class="chips"><span>Reading</span><span>Writing</span><span>Listening</span><span>Speaking</span></div>
-      </div>
-    </div>
-    <div class="card login-card-box">
-      <div id="setupWarn" class="setup-warn hidden">لم تُضبط إعدادات Firebase بعد في ملف index.html (راجع الدليل).</div>
-      <div class="seg" role="tablist">
-        <button class="active" data-login="student" onclick="switchLogin('student')"><span class="ic" data-ic="student"></span>الطالب / ولي الأمر</button>
-        <button data-login="teacher" onclick="switchLogin('teacher')"><span class="ic" data-ic="teacher"></span>المعلم</button>
-      </div>
-      <form id="studentLoginForm" onsubmit="studentLogin(event)">
-        <label for="studentPin">الرقم السري للطالب</label>
-        <input id="studentPin" class="pin" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="••••••" required>
-        <p class="hint">أدخل الرقم السري المكتوب في البطاقة التي استلمتها من المعلم.</p>
-        <button class="btn big" style="width:100%;margin-top:8px"><span class="ic" data-ic="login"></span>دخول</button>
-      </form>
-      <form id="teacherLoginForm" class="hidden" onsubmit="teacherLogin(event)">
-        <label for="teacherEmail">البريد الإلكتروني للمعلم</label>
-        <input id="teacherEmail" type="email" dir="ltr" autocomplete="username" required>
-        <label for="teacherPass" style="margin-top:10px">كلمة المرور</label>
-        <input id="teacherPass" type="password" dir="ltr" autocomplete="current-password" required>
-        <button class="btn big" style="width:100%;margin-top:12px"><span class="ic" data-ic="login"></span>دخول</button>
+  <!-- الدخول -->
+  <section id="loginView" class="login">
+    <div class="hero"><div class="big">📘</div><h2>أهلاً بكم</h2><p>تابع درجات كل المواد وملاحظات المعلمين برقم سري واحد.</p></div>
+    <div class="card">
+      <form id="loginForm">
+        <label for="pin">الرقم السري للطالب</label>
+        <input id="pin" class="pin" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="••••••" required>
+        <label class="check"><input type="checkbox" id="remember"> تذكّرني على هذا الجهاز</label>
+        <button class="btn" id="loginBtn" style="width:100%;padding:12px">دخول</button>
+        <div class="err" id="loginErr"></div>
+        <p class="hint">الرقم السري مكتوب في بطاقة الدخول التي استلمها الطالب من المدرسة، وهو نفسه لكل المواد.</p>
       </form>
     </div>
   </section>
 
-  <!-- ========== صفحة الطالب ========== -->
+  <!-- صفحة الطالب -->
   <section id="studentView" class="hidden">
     <div class="banner">
-      <div>
-        <span class="kicker">Welcome!</span>
-        <h2 id="stuName"></h2>
-        <div id="stuClass"></div>
+      <div class="av" id="stAv"></div>
+      <div style="flex:1;min-width:0">
+        <h2 id="stName"></h2>
+        <div class="meta" id="stMeta"></div>
       </div>
-      <div class="banner-art" id="bannerArt"></div>
+      <button class="btn ghost no-print" onclick="window.print()">🖨️ طباعة</button>
     </div>
-    <div class="card">
-      <div class="row" style="align-items:center;margin-bottom:10px">
-        <h2 style="margin:0">الدرجات</h2>
-        <div class="grow0" style="flex:0 0 auto"><button class="btn secondary small" onclick="refreshStudent()">تحديث</button> <button class="btn small" onclick="printStudentSelf()">طباعة التقرير</button></div>
-      </div>
-      <div id="stuStats" class="stats"></div>
-      <div class="table-wrap"><table id="stuTable"></table></div>
-    </div>
-    <div class="card" id="stuNotesCard">
-      <h2>ملاحظات المعلم</h2>
-      <div id="stuNotes"></div>
-    </div>
-    <div class="card">
-      <h2>مراسلة المعلم</h2>
-      <form onsubmit="sendStudentMessage(event)">
-        <label for="stuMsg">اكتب رسالتك أو ملاحظتك</label>
-        <textarea id="stuMsg" maxlength="1000" required></textarea>
-        <button class="btn" style="margin-top:8px">إرسال</button>
-      </form>
-      <h3 style="margin-top:18px">رسائلي السابقة</h3>
-      <div id="stuMsgs"></div>
-    </div>
-  </section>
-
-  <!-- ========== صفحة المعلم ========== -->
-  <section id="teacherView" class="hidden">
-    <div class="banner teacher">
-      <div>
-        <span class="kicker">Teacher Dashboard</span>
-        <h2>لوحة المعلم</h2>
-        <div id="teacherSummary"></div>
-        <div class="banner-note">الطلاب والأنشطة والدرجات والملاحظات تُدار من <strong>سجل المعلم</strong> وتُنشر هنا تلقائياً.</div>
-      </div>
-      <div class="banner-art" id="teacherArt"></div>
-    </div>
-    <div class="tabs" id="teacherTabs">
-      <button class="active" data-tab="students" onclick="showTab('students')"><span class="ic" data-ic="users"></span>الطلاب</button>
-      <button data-tab="activities" onclick="showTab('activities')"><span class="ic" data-ic="list"></span>الأنشطة والاختبارات</button>
-      <button data-tab="reports" onclick="showTab('reports')"><span class="ic" data-ic="report"></span>التقارير</button>
-      <button data-tab="messages" onclick="showTab('messages')"><span class="ic" data-ic="mail"></span>الرسائل <span id="msgBadge"></span></button>
-      <button data-tab="settings" onclick="showTab('settings')"><span class="ic" data-ic="gear"></span>الإعدادات</button>
-    </div>
-
-    <!-- الطلاب -->
-    <div id="tab-students" class="tab">
-      <div class="card info-card">
-        <span class="stat-ic" data-ic="sync"></span>
-        <div><strong>هذه الصفحة للعرض.</strong> أضف الطلاب أو عدّلهم أو احذفهم من سجل المعلم، وسيظهر التغيير هنا خلال ثوانٍ. من هنا تطبع بطاقات الدخول، وتنشئ رقماً سرياً جديداً لطالب ضاعت بطاقته.</div>
-      </div>
-      <div class="card">
-        <div class="row" style="align-items:end">
-          <div><label for="stuFilter">عرض الصف</label><select id="stuFilter" onchange="renderStudents()"></select></div>
-          <div><label for="stuSearch">بحث بالاسم</label><input id="stuSearch" oninput="renderStudents()"></div>
-          <div class="grow0" style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn" onclick="printLoginCards()">طباعة بطاقات الدخول</button>
-          </div>
-        </div>
-        <p class="muted" id="stuCount" style="margin:10px 0 4px"></p>
-        <div class="table-wrap"><table id="studentsTable"></table></div>
-      </div>
-    </div>
-
-    <!-- الأنشطة -->
-    <div id="tab-activities" class="tab hidden">
-      <div class="card info-card">
-        <span class="stat-ic" data-ic="sync"></span>
-        <div>الأنشطة والاختبارات ودرجاتها تُضاف وتُعدَّل من سجل المعلم، وتظهر هنا ولدى الطلاب تلقائياً.</div>
-      </div>
-      <div class="card">
-        <h2>الأنشطة الحالية</h2>
-        <div class="table-wrap"><table id="activitiesTable"></table></div>
-      </div>
-    </div>
-
-    <!-- التقارير -->
-    <div id="tab-reports" class="tab hidden">
-      <div class="card">
-        <h2>تقرير الصف</h2>
-        <div class="row">
-          <div><label for="rClass">الصف</label><select id="rClass" onchange="renderClassReport()"></select></div>
-          <div class="grow0" style="flex:0 0 auto;display:flex;gap:6px;flex-wrap:wrap">
-            <button class="btn" onclick="printClassReport()">طباعة تقرير الصف</button>
-            <button class="btn secondary" onclick="printAllIndividual()">طباعة تقارير فردية لكل الطلاب</button>
-            <button class="btn secondary" onclick="exportCSV()">تنزيل Excel (CSV)</button>
-          </div>
-        </div>
-        <div id="classReportView" style="margin-top:14px"></div>
-      </div>
-      <div class="card">
-        <h2>تقرير طالب</h2>
-        <div class="row">
-          <div style="flex:2 1 240px"><label for="rStudent">الطالب</label><select id="rStudent" onchange="renderStudentReportView()"></select></div>
-          <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="printOneStudent()">طباعة</button></div>
-        </div>
-        <div id="studentReportView" style="margin-top:14px"></div>
-      </div>
-    </div>
-
-    <!-- الرسائل -->
-    <div id="tab-messages" class="tab hidden">
-      <div class="card">
-        <div class="row" style="align-items:center">
-          <h2 style="margin:0">رسائل الطلاب وأولياء الأمور</h2>
-          <div class="grow0" style="flex:0 0 auto"><select id="msgFilter" onchange="renderMessages()"><option value="all">كل الرسائل</option><option value="new">الجديدة فقط</option><option value="open">بدون رد</option></select></div>
-        </div>
-        <div id="messagesList" style="margin-top:12px"></div>
-      </div>
-    </div>
-
-    <!-- الإعدادات -->
-    <div id="tab-settings" class="tab hidden">
-      <div class="card">
-        <h2>تغيير كلمة مرور المعلم</h2>
-        <div class="row">
-          <div><label for="oldPass">كلمة المرور الحالية</label><input id="oldPass" type="password" dir="ltr"></div>
-          <div><label for="newPass">كلمة المرور الجديدة</label><input id="newPass" type="password" dir="ltr"></div>
-          <div class="grow0" style="flex:0 0 auto"><button class="btn" onclick="changePassword()">حفظ</button></div>
-        </div>
-      </div>
-      <div class="card">
-        <h2>النسخ الاحتياطي في GitHub</h2>
-        <p class="muted">تُحفظ كل نسخة في مجلد <span dir="ltr">backups</span> داخل مستودع البوابة نفسه، ومعها تاريخ ووقت حفظها. المستودع عام، لذلك تُشفَّر النسخة بكلمة مرور النسخ الاحتياطية فلا يستطيع أحد غيرك قراءة أسماء الطلاب أو أرقامهم السرية.</p>
-        <div class="row">
-          <div style="flex:2 1 230px"><label for="ghRepo">رابط المستودع</label><input id="ghRepo" dir="ltr" placeholder="https://github.com/majees/grades"></div>
-          <div style="flex:2 1 230px"><label for="ghToken">رمز الوصول من GitHub (Token)</label><input id="ghToken" type="password" dir="ltr" placeholder="github_pat_..." autocomplete="off"></div>
-          <div><label for="ghPass">كلمة مرور النسخ الاحتياطية</label><input id="ghPass" type="password" dir="ltr" autocomplete="new-password"></div>
-        </div>
-        <p class="hint">اكتب كلمة مرور النسخ في مكان آمن خارج البوابة: بدونها لا يمكن فتح أي نسخة. اترك الرمز وكلمة المرور فارغين إذا كانا محفوظين ولا تريد تغييرهما.</p>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-          <button class="btn secondary" onclick="saveGithub()">حفظ الإعدادات</button>
-          <button class="btn" onclick="backupNow()"><span class="ic" data-ic="report"></span>حفظ نسخة احتياطية الآن</button>
-        </div>
-        <p class="hint" id="ghInfo"></p>
-        <div class="row" style="align-items:center;margin-top:14px">
-          <h3 style="margin:0">النسخ المحفوظة</h3>
-          <div class="grow0" style="flex:0 0 auto"><button class="btn secondary small" onclick="loadBackups()">تحديث القائمة</button></div>
-        </div>
-        <div class="table-wrap" style="margin-top:8px"><table id="backupsTable"></table></div>
-      </div>
-      <div class="card">
-        <h2>نسخة في Google Sheets (مزامنة تلقائية)</h2>
-        <p class="muted">بعد كل تعديل تُرسل البوابة نسخة من البيانات إلى جدول Google Sheets خلال ثوانٍ، دون أن تنتظر أنت. الجدول نسخة للمراجعة فقط: التعديل فيه لا يغيّر البوابة.</p>
-        <div class="row">
-          <div style="flex:3 1 260px"><label for="syncUrl">رابط /exec من Apps Script</label><input id="syncUrl" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec"></div>
-          <div><label for="syncKey">مفتاح المزامنة (SYNC_KEY)</label><input id="syncKey" dir="ltr"></div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">
-          <button class="btn" onclick="saveSync()">حفظ وتجربة المزامنة</button>
-          <button class="btn secondary" onclick="syncNow()">مزامنة الآن</button>
-        </div>
-        <p class="hint" id="syncInfo"></p>
-      </div>
-      <div class="card danger-zone">
-        <h2>حذف جميع البيانات والبدء من جديد</h2>
-        <p>يحذف من البوابة نهائياً كل الطلاب وأرقامهم السرية، والأنشطة، والدرجات، والملاحظات، والرسائل. بعد الحذف يعيد سجل المعلم نشر صفوفه وطلابه ودرجاته تلقائياً <strong>بأرقام سرية جديدة</strong>، فتطبع بطاقات دخول جديدة. تبقى إعدادات المزامنة والنسخ الاحتياطي والنسخ المحفوظة في GitHub. <strong>احفظ نسخة احتياطية قبل الحذف.</strong></p>
-        <div class="row">
-          <div style="flex:2 1 220px"><label for="wipeConfirm">للتأكيد اكتب: حذف جميع البيانات</label><input id="wipeConfirm" autocomplete="off"></div>
-          <div><label for="wipePass">كلمة مرور المعلم</label><input id="wipePass" type="password" dir="ltr" autocomplete="current-password"></div>
-          <div class="grow0" style="flex:0 0 auto"><button class="btn danger solid" onclick="deleteAll()">حذف جميع البيانات</button></div>
-        </div>
-      </div>
-    </div>
+    <div class="subj-tabs" id="subjTabs"></div>
+    <div id="panels"></div>
+    <div class="foot" id="updated"></div>
   </section>
 </main>
 
-<div id="print-area"></div>
-
-<script>
-// ================= الأدوات العامة =================
-const $ = (id) => document.getElementById(id);
-const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const store = {
-  get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } },
-  set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} },
-  del(k) { try { sessionStorage.removeItem(k); } catch (e) {} }
-};
-let toastTimer;
-function toast(msg, type = '') {
-  const t = $('toast'); t.textContent = msg; t.className = type; clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.className = 'hidden', 3500);
-}
-let pending = 0;
-let lastBtn = null;
-document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.btn, .tabs button, .seg button');
-  if (!b) return;
-  lastBtn = b.classList.contains('btn') ? b : null;
-  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height);
-  const w = document.createElement('span'); w.className = 'ripple';
-  w.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-  b.appendChild(w); setTimeout(() => w.remove(), 600);
-});
-document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.form) lastBtn = e.target.form.querySelector('.btn'); });
-async function api(action, payload = {}) {
-  const btn = lastBtn; lastBtn = null;
-  if (btn) btn.classList.add('busy');
-  try { return await apiCall(action, payload); } finally { if (btn) btn.classList.remove('busy'); }
-}
-async function apiCall(action, payload) {
-  if (!window.DB) return { ok: false, error: 'جارٍ تحميل البوابة، حاول بعد لحظة' };
-  pending++; $('loader').classList.remove('hidden');
-  try {
-    return await window.DB.call(action, payload);
-  } finally {
-    pending--; if (!pending) $('loader').classList.add('hidden');
-  }
-}
-function fmt(n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 100) / 100); }
-function appliesTo(act, cls) {
-  const c = String(act.classes || 'الكل').trim();
-  if (!c || c === 'الكل') return true;
-  return c.split(/[,،]/).map(s => s.trim()).includes(String(cls).trim());
-}
-function sortAr(a, b) { return String(a).localeCompare(String(b), 'ar'); }
-function today() { const d = new Date(); return d.toISOString().slice(0, 10); }
-
-const state = { teacher: false, verifying: false, data: null, student: null, studentPin: null, gradeDirty: false };
-
-// ================= الأيقونات والرسومات =================
-const svgI = d => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const ICONS = {
-  users: svgI('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5.4"/>'),
-  list: svgI('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/>'),
-  pencil: svgI('<path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19l-4 1z"/><path d="M14.5 6.5l3 3"/>'),
-  report: svgI('<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>'),
-  mail: svgI('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/>'),
-  gear: svgI('<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2.5 12h3M18.5 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),
-  logout: svgI('<path d="M14 4h4a2 2 0 012 2v12a2 2 0 01-2 2h-4"/><path d="M10 16l-4-4 4-4M6 12h10"/>'),
-  login: svgI('<path d="M10 4H6a2 2 0 00-2 2v12a2 2 0 002 2h4"/><path d="M14 8l4 4-4 4M18 12H8"/>'),
-  student: svgI('<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c2 2 10 2 12 0v-5"/>'),
-  teacher: svgI('<rect x="3" y="4" width="18" height="12" rx="1.5"/><path d="M7 20h10M12 16v4M7 9h6M7 12h4"/>'),
-  check: svgI('<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.7 2.7L16 10"/>'),
-  clock: svgI('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  sync: svgI('<path d="M20 11a8 8 0 00-14.6-4.4L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0014.6 4.4L21 15"/><path d="M21 20v-5h-5"/>')
-};
-// رسم توضيحي أصلي: مبنى المدرسة مع كتب وحروف إنجليزية
-const ART_SCHOOL = `<svg viewBox="0 0 360 250" role="img" aria-label="رسم للمدرسة واللغة الإنجليزية">
-  <circle cx="290" cy="58" r="30" fill="#f4c95d" opacity=".9"/>
-  <ellipse cx="180" cy="232" rx="170" ry="14" fill="#0f5c4d" opacity=".12"/>
-  <rect x="70" y="100" width="190" height="125" rx="4" fill="#fff" stroke="#0f5c4d" stroke-width="3"/>
-  <path d="M58 104L165 46l107 58z" fill="#0f5c4d"/>
-  <circle cx="165" cy="82" r="13" fill="#fff"/><path d="M165 74v8l5 4" stroke="#0f5c4d" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <line x1="165" y1="46" x2="165" y2="16" stroke="#0f5c4d" stroke-width="3"/>
-  <path d="M165 16h30l-7 8 7 8h-30z" fill="#c8413b"/>
-  <rect x="146" y="168" width="38" height="57" rx="19" fill="#b8862b"/>
-  <g fill="#cfe5de" stroke="#0f5c4d" stroke-width="2">
-    <rect x="88" y="120" width="34" height="28" rx="3"/><rect x="208" y="120" width="34" height="28" rx="3"/>
-    <rect x="88" y="168" width="34" height="28" rx="3"/><rect x="208" y="168" width="34" height="28" rx="3"/>
-  </g>
-  <g font-family="Arial, sans-serif" font-weight="800" font-size="22" text-anchor="middle">
-    <rect x="8" y="160" width="40" height="40" rx="8" fill="#c8413b" transform="rotate(-8 28 180)"/><text x="28" y="188" fill="#fff" transform="rotate(-8 28 180)">A</text>
-    <rect x="20" y="112" width="36" height="36" rx="8" fill="#2f7fbf" transform="rotate(6 38 130)"/><text x="38" y="138" fill="#fff" transform="rotate(6 38 130)">B</text>
-    <rect x="12" y="200" width="34" height="34" rx="8" fill="#e09b2d"/><text x="29" y="225" fill="#fff">C</text>
-  </g>
-  <g transform="translate(272 168)">
-    <rect x="0" y="40" width="74" height="14" rx="3" fill="#2f7fbf"/><rect x="6" y="26" width="64" height="14" rx="3" fill="#c8413b"/><rect x="2" y="12" width="70" height="14" rx="3" fill="#0f5c4d"/>
-    <path d="M12 12v-8M18 12v-8" stroke="#e09b2d" stroke-width="3"/>
-  </g>
-  <g transform="translate(262 92)">
-    <path d="M0 0h84a10 10 0 0110 10v28a10 10 0 01-10 10H30l-14 13 3-13H10A10 10 0 010 38V10A10 10 0 0110 0z" fill="#fff" stroke="#0f5c4d" stroke-width="2.5" transform="translate(-6 0)"/>
-    <text x="41" y="31" font-family="Arial, sans-serif" font-weight="800" font-size="19" fill="#0f5c4d" text-anchor="middle">Hello!</text>
-  </g>
-</svg>`;
-// كتاب مفتوح مع قلم وحروف
-const ART_BOOK = `<svg viewBox="0 0 220 140" role="img" aria-label="كتاب مفتوح">
-  <ellipse cx="110" cy="128" rx="95" ry="8" fill="#000" opacity=".12"/>
-  <path d="M110 30C88 18 52 16 22 24v92c30-8 66-6 88 6z" fill="#fff"/>
-  <path d="M110 30c22-12 58-14 88-6v92c-30-8-66-6-88 6z" fill="#fdf6e7"/>
-  <path d="M110 30v92" stroke="#b8862b" stroke-width="3"/>
-  <g stroke="#cfd8d4" stroke-width="3" stroke-linecap="round"><path d="M38 52h52M38 66h52M38 80h40M130 52h52M130 66h52M130 80h40"/></g>
-  <text x="64" y="104" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#c8413b" text-anchor="middle">ABC</text>
-  <text x="156" y="104" font-family="Arial, sans-serif" font-size="20" font-weight="800" fill="#2f7fbf" text-anchor="middle">abc</text>
-  <g transform="rotate(35 190 30)"><rect x="182" y="-6" width="14" height="62" rx="3" fill="#e09b2d"/><path d="M182 56l7 14 7-14z" fill="#f5d9a8"/><rect x="182" y="-6" width="14" height="9" fill="#c8413b"/></g>
-  <text x="26" y="20" font-size="18" fill="#f4c95d">★</text><text x="190" y="128" font-size="14" fill="#f4c95d">★</text>
-</svg>`;
-// شعار عام للبوابة (ليس شعار المدرسة الرسمي)
-const ART_LOGO = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4l17 7v12c0 11-7.5 18-17 21C14.5 41 7 34 7 23V11z" fill="#fff"/><path d="M15 18c3-1.6 6.5-1.6 9 0v13c-2.5-1.6-6-1.6-9 0zM33 18c-3-1.6-6.5-1.6-9 0v13c2.5-1.6 6-1.6 9 0z" fill="#0f5c4d"/><text x="24" y="15" font-family="Arial" font-size="7" font-weight="800" fill="#b8862b" text-anchor="middle">A·B·C</text></svg>`;
-function paintArt() {
-  $('heroArt').innerHTML = SCHOOL_PHOTO ? `<img src="${esc(SCHOOL_PHOTO)}" alt="${esc(SCHOOL_NAME)}">` : ART_SCHOOL;
-  $('logoBox').innerHTML = SCHOOL_LOGO ? `<img src="${esc(SCHOOL_LOGO)}" alt="">` : ART_LOGO;
-  $('bannerArt').innerHTML = ART_BOOK;
-  $('teacherArt').innerHTML = ART_BOOK;
-  document.querySelectorAll('[data-ic]').forEach(el => el.innerHTML = ICONS[el.dataset.ic] || '');
-}
-
-// ================= الدخول =================
-function switchLogin(which) {
-  document.querySelectorAll('[data-login]').forEach(b => b.classList.toggle('active', b.dataset.login === which));
-  $('studentLoginForm').classList.toggle('hidden', which !== 'student');
-  $('teacherLoginForm').classList.toggle('hidden', which !== 'teacher');
-}
-async function studentLogin(e) {
-  e.preventDefault();
-  const pin = $('studentPin').value.trim();
-  const r = await api('studentLogin', { password: pin });
-  if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
-  state.studentPin = pin; store.set('stuPin', pin);
-  showStudent(r);
-}
-async function teacherLogin(e) {
-  e.preventDefault();
-  state.verifying = true;
-  const r = await api('teacherLogin', { email: $('teacherEmail').value, password: $('teacherPass').value });
-  state.verifying = false;
-  if (!r.ok) { toast(r.error, 'error'); return; }
-  $('teacherPass').value = '';
-  enterTeacher();
-}
-function logout() {
-  if (state.teacher) api('logout');
-  state.teacher = false; state.student = null; state.studentPin = null; state.data = null;
-  store.del('stuPin');
-  ['studentView', 'teacherView'].forEach(id => $(id).classList.add('hidden'));
-  $('loginView').classList.remove('hidden'); $('logoutBtn').classList.add('hidden');
-  $('studentPin').value = ''; switchLogin('student');
-}
-
-// ================= صفحة الطالب =================
-function showStudent(r) {
-  state.student = r;
-  $('loginView').classList.add('hidden'); $('studentView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
-  $('stuName').textContent = r.student.name;
-  $('stuClass').textContent = 'الصف: ' + r.student.cls;
-  const s = summarize(r.activities, r.grades, r.statuses);
-  $('stuStats').innerHTML = statsHTML(s);
-  $('stuTable').innerHTML = gradesTableHTML(r.activities, r.grades, r.statuses);
-  $('stuNotes').innerHTML = notesHTML(r.notes);
-  $('stuMsgs').innerHTML = r.messages.length ? r.messages.map(m => `
-    <div class="msg"><div class="meta"><span>${esc(m.date)}</span>${m.reply ? '<span class="pill done">تم الرد</span>' : '<span class="pill">بانتظار الرد</span>'}</div>
-    <div>${esc(m.text)}</div>
-    ${m.reply ? `<div class="reply"><strong>رد المعلم:</strong> ${esc(m.reply)} <span class="muted" style="font-size:.8rem">(${esc(m.replyDate)})</span></div>` : ''}</div>`).join('')
-    : '<p class="muted">لا توجد رسائل بعد.</p>';
-}
-async function refreshStudent() {
-  const r = await api('studentLogin', { password: state.studentPin });
-  if (r.ok) { showStudent(r); toast('تم التحديث', 'success'); }
-}
-async function sendStudentMessage(e) {
-  e.preventDefault();
-  const text = $('stuMsg').value.trim(); if (!text) return;
-  const r = await api('studentMessage', { password: state.studentPin, message: text });
-  if (!r.ok) { if (r.error !== 'network') toast(r.error, 'error'); return; }
-  $('stuMsg').value = ''; toast('تم إرسال رسالتك إلى المعلم', 'success');
-  showStudent(r);
-}
-function printStudentSelf() {
-  const r = state.student;
-  printHTML(individualReportHTML(r.student, r.activities, r.grades, r.statuses, r.notes));
-}
-
-// ================= الحسابات والتقارير المشتركة =================
-const STATUS = { A: { l: 'غائب', c: 'st-a' }, L: { l: 'متأخر', c: 'st-l' }, E: { l: 'لا يستحق', c: 'st-e' } };
-function cellHTML(g, st) {
-  if (st && STATUS[st]) return `<span class="stpill ${STATUS[st].c}">${STATUS[st].l}</span>`;
-  return g === undefined ? '<span class="pill">لم تُرصد</span>' : `<span class="score">${fmt(g)}</span>`;
-}
-function summarize(acts, grades, statuses = {}) {
-  let got = 0, max = 0, done = 0;
-  acts.forEach(a => { if (statuses[a.id]) done++; else if (grades[a.id] !== undefined) { got += grades[a.id]; max += a.max; done++; } });
-  const pct = max ? (got / max) * 100 : null;
-  return { got, max, pct, done, total: acts.length };
-}
-function statsHTML(s) {
-  return `
-    <div class="stat"><span class="stat-ic">${ICONS.list}</span><div><div class="v">${s.total}</div><div class="l">عدد الأنشطة والاختبارات</div></div></div>
-    <div class="stat"><span class="stat-ic">${ICONS.check}</span><div><div class="v">${s.done}</div><div class="l">الأنشطة المرصودة</div></div></div>
-    <div class="stat"><span class="stat-ic">${ICONS.clock}</span><div><div class="v">${s.total - s.done}</div><div class="l">بانتظار الرصد</div></div></div>`;
-}
-function gradesTableHTML(acts, grades, statuses = {}) {
-  if (!acts.length) return '<tr><td class="muted">لا توجد أنشطة بعد.</td></tr>';
-  return `<thead><tr><th>#</th><th>النشاط / الاختبار</th><th>التاريخ</th><th class="num">الدرجة</th><th class="num">من</th></tr></thead><tbody>` +
-    acts.map((a, i) => {
-      const g = grades[a.id];
-      return `<tr><td>${i + 1}</td><td>${esc(a.name)}</td><td dir="ltr" style="text-align:right">${esc(a.date)}</td><td class="num">${cellHTML(g, statuses[a.id])}</td><td class="num">${fmt(a.max)}</td></tr>`;
-    }).join('') + '</tbody>';
-}
-function reportHead(title, sub) {
-  return `<div class="report-head"><div><h2>${esc(title)}</h2><div>${sub}</div></div><div style="text-align:left"><strong>${esc(SCHOOL_NAME)}</strong><div class="muted">تاريخ الطباعة: <span dir="ltr">${today()}</span></div></div></div>`;
-}
-// الملاحظات الإيجابية وملاحظات التحسين (نص فقط، بلا نقاط)
-// الملاحظات مكدّسة: كل ملاحظة متكررة في بطاقة واحدة مع عدد مراتها وتاريخ آخرها (نص فقط، بلا نقاط)
-function groupNotes(list) {
-  const map = new Map();
-  for (const n of list) {
-    const k = String(n.text || '').replace(/\s+/g, ' ').trim();
-    if (!k) continue;
-    const g = map.get(k) || { text: k, count: 0, last: '', dates: [] };
-    g.count++; g.dates.push(n.date || '');
-    if (String(n.date || '') > g.last) g.last = String(n.date || '');
-    map.set(k, g);
-  }
-  return [...map.values()].sort((a, b) => b.last.localeCompare(a.last) || b.count - a.count);
-}
-function fmtDay(d) {
-  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? `${+m[3]}/${+m[2]}/${m[1]}` : '';
-}
-function notesHTML(notes, compact) {
-  if (!notes || !notes.length) return '<p class="muted">لا توجد ملاحظات بعد.</p>';
-  const groups = [['pos', '👍', 'ملاحظات إيجابية'], ['imp', '✋', 'تحتاج تحسين']].map(([t, ic, title]) => {
-    const list = notes.filter(n => (n.type === 'pos') === (t === 'pos'));
-    return { t, ic, title, total: list.length, items: groupNotes(list) };
-  }).filter(g => g.total);
-  const card = (g, it) => `<div class="note-card ${g.t}" title="${esc(it.dates.map(fmtDay).filter(Boolean).join(' · '))}">
-      <span class="note-ic">${g.ic}</span>
-      <div class="note-body"><div class="note-text">${esc(it.text)}</div>
-        <div class="note-date">${it.count > 1 ? 'آخر مرة' : 'بتاريخ'} <span dir="ltr">${esc(fmtDay(it.last))}</span></div></div>
-      ${it.count > 1 ? `<span class="note-count"><b>${it.count}</b><small>${it.count === 2 ? 'مرتان' : it.count <= 10 ? 'مرات' : 'مرة'}</small></span>` : ''}</div>`;
-  return groups.map(g => `<div class="note-group">
-      <div class="note-group-head"><span class="nchip ${g.t} big">${g.ic} ${g.title}</span><span class="muted small">${g.total} ${g.total === 1 ? 'ملاحظة' : 'ملاحظات'}${g.items.length < g.total ? ` في ${g.items.length} ${g.items.length === 1 ? 'نوع' : 'أنواع'}` : ''}</span></div>
-      <div class="notes-grid${compact ? ' compact' : ''}">${g.items.map(it => card(g, it)).join('')}</div></div>`).join('');
-}
-function individualReportHTML(student, acts, grades, statuses = {}, notes = []) {
-  const s = summarize(acts, grades, statuses);
-  return `<div class="report">${reportHead('تقرير درجات الطالب', `الطالب: <strong>${esc(student.name)}</strong> — الصف: <strong>${esc(student.cls)}</strong>`)}
-    <div class="stats">${statsHTML(s)}</div>
-    <table>${gradesTableHTML(acts, grades, statuses)}</table>
-    ${notes.length ? `<h3 style="margin:16px 0 8px">ملاحظات المعلم</h3>${notesHTML(notes, true)}` : ''}
-    <div class="sign"><span>توقيع المعلم: ..................</span><span>توقيع ولي الأمر: ..................</span></div></div>`;
-}
-function printHTML(html) {
-  $('print-area').innerHTML = html;
-  setTimeout(() => window.print(), 50);
-}
-
-// ================= صفحة المعلم =================
-function enterTeacher() {
-  if (state.teacher) return;
-  state.teacher = true;
-  $('loginView').classList.add('hidden'); $('teacherView').classList.remove('hidden'); $('logoutBtn').classList.remove('hidden');
-  $('teacherSummary').textContent = window.DB.teacherEmail() || '';
-  // تحديث لحظي: أي تغيير في البيانات يظهر فوراً على كل الأجهزة المفتوحة
-  window.DB.watchTeacher(setData, msg => toast(msg, 'error'));
-}
-function setData(d) {
-  if (!d) return;
-  state.data = d;
-  renderAllTeacher();
-}
-// البيانات تتحدّث تلقائياً من Firebase، فلا حاجة لطلب إضافي بعد كل عملية
-function refreshFrom() {}
-function loadAll() { if (state.data) { renderAllTeacher(); toast('البيانات محدّثة تلقائياً', 'success'); } }
-function classesList() { return (state.data?.classes || []).slice(); }
-function fillSelect(sel, items, keep, placeholder) {
-  const prev = keep ? sel.value : '';
-  sel.innerHTML = (placeholder ? `<option value="">${placeholder}</option>` : '') + items.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join('');
-  if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
-}
-function renderAllTeacher() {
-  const cls = classesList();
-  fillSelect($('stuFilter'), [['', 'كل الصفوف'], ...cls.map(c => [c, c])], true);
-  fillSelect($('rClass'), cls.map(c => [c, c]), true);
-  renderStudents(); renderActivities();
-  renderClassReport(); renderMessages(); renderSyncInfo();
-}
-function showTab(name) {
-  document.querySelectorAll('#teacherTabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('hidden', t.id !== 'tab-' + name));
-  if (name === 'reports') { renderClassReport(); }
-  if (name === 'settings') { renderGithubInfo().then(ok => { if (ok) loadBackups(); }); }
-}
-
-// ----- الطلاب -----
-function filteredStudents() {
-  const cls = $('stuFilter').value, q = $('stuSearch').value.trim();
-  return state.data.students.filter(s => (!cls || s.cls === cls) && (!q || s.name.includes(q)));
-}
-function renderStudents() {
-  if (!state.data) return;
-  const list = filteredStudents();
-  $('stuCount').textContent = `عدد الطلاب المعروضين: ${list.length}`;
-  $('studentsTable').innerHTML = list.length ? `<thead><tr><th>#</th><th>اسم الطالب</th><th>الصف</th><th class="num">الرقم السري</th><th class="num">الملاحظات</th><th>إجراءات</th></tr></thead><tbody>` +
-    list.map((s, i) => {
-      const pos = s.notes.filter(n => n.type === 'pos').length, imp = s.notes.length - pos;
-      return `<tr><td>${i + 1}</td><td>${esc(s.name)}</td><td>${esc(s.cls)}</td>
-      <td class="num">${s.password ? `<span class="pw">${esc(s.password)}</span>` : '<span class="muted">—</span>'}</td>
-      <td class="num">${s.notes.length ? `<span class="nchip pos">👍 ${pos}</span> <span class="nchip imp">✋ ${imp}</span>` : '<span class="muted">—</span>'}</td>
-      <td style="white-space:nowrap"><button class="btn secondary small" onclick="resetPw('${esc(s.id)}')">رقم سري جديد</button></td></tr>`;
-    }).join('') + '</tbody>'
-    : '<tr><td class="muted">لا يوجد طلاب بعد. أضف الصفوف والطلاب في سجل المعلم وفعّل الربط مع البوابة من إعداداته.</td></tr>';
-}
-async function resetPw(id) {
-  const s = state.data.students.find(x => x.id === id);
-  if (!confirm(`إنشاء رقم سري جديد للطالب «${s.name}»؟ سيتوقف الرقم القديم عن العمل.`)) return;
-  const r = await api('generatePasswords', { studentId: id });
-  if (r.ok) { toast('تم إنشاء رقم سري جديد', 'success'); refreshFrom(r); }
-}
-function printLoginCards() {
-  const list = filteredStudents().filter(s => s.password);
-  if (!list.length) return toast('لا يوجد طلاب لطباعة بطاقاتهم', 'error');
-  const url = location.href.split('#')[0].split('?')[0];
-  printHTML(`<div class="cards-grid">` + list.map(s => `<div class="login-card"><strong>${esc(SCHOOL_NAME)}</strong><div>بوابة الدرجات</div>
-    <div style="margin:4px 0"><strong>${esc(s.name)}</strong> — ${esc(s.cls)}</div><div>الرقم السري</div><div class="pw">${esc(s.password)}</div>
-    <div style="direction:ltr;font-size:.7rem;word-break:break-all">${esc(url)}</div></div>`).join('') + `</div>`);
-}
-
-// ----- الأنشطة -----
-function renderActivities() {
-  const acts = state.data.activities;
-  $('activitiesTable').innerHTML = acts.length ? `<thead><tr><th>#</th><th>النشاط</th><th class="num">الدرجة العظمى</th><th>الصف</th><th>التاريخ</th></tr></thead><tbody>` +
-    acts.map((a, i) => `<tr><td>${i + 1}</td><td>${esc(a.name)}</td><td class="num">${fmt(a.max)}</td><td>${a.classes === 'الكل' ? 'جميع الصفوف' : esc(a.classes)}</td><td dir="ltr" style="text-align:right">${esc(a.date)}</td></tr>`).join('') + '</tbody>'
-    : '<tr><td class="muted">لا توجد أنشطة بعد.</td></tr>';
-}
-// ----- رصد الدرجات -----
-// ----- التقارير -----
-function classData(cls) {
-  const acts = state.data.activities.filter(a => appliesTo(a, cls));
-  const studs = state.data.students.filter(s => s.cls === cls);
-  return { acts, studs };
-}
-function classTableHTML(cls) {
-  const { acts, studs } = classData(cls);
-  if (!studs.length) return '<p class="muted">لا يوجد طلاب في هذا الصف.</p>';
-  const head = `<thead><tr><th>#</th><th>اسم الطالب</th>${acts.map(a => `<th class="num">${esc(a.name)}<br><span style="font-weight:400">(${fmt(a.max)})</span></th>`).join('')}</tr></thead>`;
-  const body = studs.map((s, i) => {
-    const g = state.data.grades[s.id] || {}, st = state.data.statuses[s.id] || {};
-    return `<tr><td>${i + 1}</td><td style="white-space:nowrap">${esc(s.name)}</td>${acts.map(a => `<td class="num">${st[a.id] ? `<span class="stpill ${STATUS[st[a.id]].c}">${STATUS[st[a.id]].l}</span>` : g[a.id] === undefined ? '—' : fmt(g[a.id])}</td>`).join('')}</tr>`;
-  }).join('');
-  const avgRow = `<tr style="font-weight:800;background:#f7f9f8"><td></td><td>متوسط الصف</td>${acts.map(a => {
-    const vals = studs.map(s => state.data.grades[s.id]?.[a.id]).filter(v => v !== undefined);
-    return `<td class="num">${vals.length ? fmt(vals.reduce((x, y) => x + y, 0) / vals.length) : '—'}</td>`;
-  }).join('')}</tr>`;
-  return `<div class="table-wrap"><table>${head}<tbody>${body}${avgRow}</tbody></table></div>`;
-}
-function renderClassReport() {
-  if (!state.data) return;
-  const cls = $('rClass').value;
-  $('classReportView').innerHTML = cls ? classTableHTML(cls) : '<p class="muted">لا توجد صفوف بعد.</p>';
-  const studs = classData(cls).studs;
-  fillSelect($('rStudent'), studs.map(s => [s.id, s.name]), true);
-  renderStudentReportView();
-}
-function studentReportParts(id) {
-  const s = state.data.students.find(x => x.id === id); if (!s) return null;
-  return { s, acts: state.data.activities.filter(a => appliesTo(a, s.cls)), grades: state.data.grades[s.id] || {}, statuses: state.data.statuses[s.id] || {}, notes: s.notes || [] };
-}
-function renderStudentReportView() {
-  const p = studentReportParts($('rStudent').value);
-  $('studentReportView').innerHTML = p ? `<div class="stats">${statsHTML(summarize(p.acts, p.grades, p.statuses))}</div><div class="table-wrap"><table>${gradesTableHTML(p.acts, p.grades, p.statuses)}</table></div>
-    <h3 style="margin:16px 0 8px">ملاحظات المعلم</h3>${notesHTML(p.notes)}` : '';
-}
-function printClassReport() {
-  const cls = $('rClass').value; if (!cls) return;
-  printHTML(`<div class="report">${reportHead('تقرير درجات الصف', `الصف: <strong>${esc(cls)}</strong> — عدد الطلاب: ${classData(cls).studs.length}`)}${classTableHTML(cls)}
-    <div class="sign"><span>اسم المعلم وتوقيعه: ..................</span><span>مدير المدرسة: ..................</span></div></div>`);
-}
-function printOneStudent() {
-  const p = studentReportParts($('rStudent').value); if (!p) return;
-  printHTML(individualReportHTML(p.s, p.acts, p.grades, p.statuses, p.notes));
-}
-function printAllIndividual() {
-  const cls = $('rClass').value; if (!cls) return;
-  const studs = classData(cls).studs; if (!studs.length) return;
-  printHTML(studs.map(s => { const p = studentReportParts(s.id); return individualReportHTML(p.s, p.acts, p.grades, p.statuses, p.notes); }).join(''));
-}
-function exportCSV() {
-  const cls = $('rClass').value; if (!cls) return;
-  const { acts, studs } = classData(cls);
-  const q = v => '"' + String(v).replace(/"/g, '""') + '"';
-  const rows = [['اسم الطالب', ...acts.map(a => `${a.name} (${a.max})`)]];
-  studs.forEach(s => {
-    const g = state.data.grades[s.id] || {}, st = state.data.statuses[s.id] || {};
-    rows.push([s.name, ...acts.map(a => st[a.id] ? STATUS[st[a.id]].l : (g[a.id] ?? ''))]);
-  });
-  const blob = new Blob(['﻿' + rows.map(r => r.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `درجات-${cls.replace(/\//g, '-')}.csv`; a.click();
-}
-
-// ----- الرسائل -----
-function renderMessages() {
-  if (!state.data) return;
-  const all = state.data.messages, f = $('msgFilter').value;
-  const n = all.filter(m => m.status === 'جديدة').length;
-  $('msgBadge').innerHTML = n ? `<span class="badge">${n}</span>` : '';
-  const list = all.filter(m => f === 'all' || (f === 'new' && m.status === 'جديدة') || (f === 'open' && !m.reply));
-  $('messagesList').innerHTML = list.length ? list.map(m => `
-    <div class="msg"><div class="meta"><strong style="color:var(--ink)">${esc(m.name)}</strong><span>الصف ${esc(m.cls)}</span><span>${esc(m.date)}</span>
-      <span class="pill ${m.status === 'جديدة' ? 'new' : m.status === 'تم الرد' ? 'done' : ''}">${esc(m.status)}</span></div>
-      <div style="margin:6px 0">${esc(m.text)}</div>
-      ${m.reply ? `<div class="reply"><strong>ردك:</strong> ${esc(m.reply)}</div>` : ''}
-      <div class="row" style="margin-top:8px"><div style="flex:3 1 220px"><input id="rep-${esc(m.id)}" placeholder="${m.reply ? 'تعديل الرد' : 'اكتب ردك هنا'}"></div>
-      <div class="grow0" style="flex:0 0 auto;display:flex;gap:6px"><button class="btn small" onclick="reply('${esc(m.id)}')">إرسال الرد</button>
-      ${m.status === 'جديدة' ? `<button class="btn secondary small" onclick="markRead('${esc(m.id)}')">تمت القراءة</button>` : ''}</div></div></div>`).join('')
-    : '<p class="muted">لا توجد رسائل.</p>';
-}
-async function reply(id) {
-  const text = $('rep-' + id).value.trim(); if (!text) return toast('اكتب الرد أولاً', 'error');
-  const r = await api('replyMessage', { id, reply: text });
-  if (r.ok) { toast('تم إرسال الرد، وسيظهر للطالب عند دخوله', 'success'); refreshFrom(r); }
-}
-async function markRead(id) {
-  const r = await api('markRead', { id }); if (r.ok) refreshFrom(r);
-}
-
-// ----- الإعدادات -----
-async function renderSyncInfo() {
-  if (!window.DB) return;
-  const r = await window.DB.call('syncInfo');
-  if (!r.ok) return;
-  if (document.activeElement !== $('syncUrl') && !$('syncUrl').value) $('syncUrl').value = r.url;
-  if (document.activeElement !== $('syncKey') && !$('syncKey').value) $('syncKey').value = r.key;
-  $('syncInfo').textContent = !r.url ? 'المزامنة غير مفعّلة.' : (r.last ? 'آخر مزامنة ناجحة: ' + r.last : 'المزامنة مفعّلة.');
-}
-async function saveSync() {
-  const r = await api('saveSync', { url: $('syncUrl').value, key: $('syncKey').value });
-  if (r.ok) toast(r.synced ? 'تم الحفظ، ونجحت المزامنة مع Google Sheets' : 'تم إيقاف المزامنة', 'success'); else toast(r.error, 'error');
-  renderSyncInfo();
-}
-async function syncNow() {
-  const r = await api('syncNow');
-  if (r.ok) toast('تمت المزامنة مع Google Sheets', 'success'); else toast(r.error || 'فشلت المزامنة', 'error');
-  renderSyncInfo();
-}
-// ----- النسخ الاحتياطي -----
-async function renderGithubInfo() {
-  const r = await window.DB.call('githubInfo');
-  if (!r.ok) return;
-  if (!$('ghRepo').value) $('ghRepo').value = r.repo;
-  $('ghToken').placeholder = r.hasToken ? 'محفوظ ✓' : 'github_pat_...';
-  $('ghPass').placeholder = r.hasPass ? 'محفوظة ✓' : '8 أحرف على الأقل';
-  $('ghInfo').textContent = r.repo && r.hasToken ? 'النسخ الاحتياطي مفعّل.' : 'النسخ الاحتياطي غير مفعّل بعد.';
-  return r.repo && r.hasToken;
-}
-async function saveGithub() {
-  const r = await api('saveGithub', { repo: $('ghRepo').value, token: $('ghToken').value, pass: $('ghPass').value });
-  if (!r.ok) return toast(r.error, 'error');
-  $('ghToken').value = ''; $('ghPass').value = '';
-  toast('تم حفظ إعدادات النسخ الاحتياطي، والاتصال بالمستودع يعمل', 'success');
-  await renderGithubInfo(); loadBackups();
-}
-async function backupNow() {
-  const r = await api('backupNow');
-  if (!r.ok) return toast(r.error, 'error');
-  toast(`تم حفظ نسخة احتياطية: ${r.label} (${r.counts.students} طالب، ${r.counts.activities} نشاط)`, 'success');
-  loadBackups();
-  return true;
-}
-let backupsCache = [];
-async function loadBackups() {
-  const r = await window.DB.call('listBackups');
-  if (!r.ok) { $('backupsTable').innerHTML = `<tr><td class="muted">${esc(r.error)}</td></tr>`; return; }
-  backupsCache = r.backups;
-  $('backupsTable').innerHTML = r.backups.length ? `<thead><tr><th>#</th><th>تاريخ ووقت النسخة</th><th class="num">الحجم</th><th>إجراءات</th></tr></thead><tbody>` +
-    r.backups.map((b, i) => `<tr><td>${i + 1}</td><td><span dir="ltr">${esc(b.label)}</span>${i === 0 ? ' <span class="pill done">الأحدث</span>' : ''}</td><td class="num"><span dir="ltr">${Math.max(1, Math.round(b.size / 1024))} KB</span></td>
-      <td style="white-space:nowrap"><button class="btn small" onclick="restoreBackup(${i})">استرجاع</button>
-      <button class="btn danger small" onclick="deleteBackup(${i})">حذف</button></td></tr>`).join('') + '</tbody>'
-    : '<tr><td class="muted">لا توجد نسخ محفوظة بعد.</td></tr>';
-}
-async function restoreBackup(i) {
-  const b = backupsCache[i]; if (!b) return;
-  if (!confirm(`استرجاع النسخة المحفوظة بتاريخ ${b.label}؟\n\nسيُستبدل كل ما في البوابة الآن (الطلاب والأنشطة والدرجات والرسائل) بمحتوى هذه النسخة.`)) return;
-  if (confirm('هل تريد حفظ نسخة احتياطية من الوضع الحالي أولاً، حتى تستطيع الرجوع إليه؟')) {
-    if (!(await backupNow())) return;
-  }
-  const r = await api('restoreBackup', { name: b.name });
-  if (!r.ok) return toast(r.error, 'error');
-  toast(`تم استرجاع نسخة ${r.label}: ${r.students} طالب، ${r.activities} نشاط، ${r.messages} رسالة`, 'success');
-}
-async function deleteBackup(i) {
-  const b = backupsCache[i]; if (!b) return;
-  if (!confirm(`حذف النسخة المحفوظة بتاريخ ${b.label} من GitHub نهائياً؟`)) return;
-  const r = await api('deleteBackup', { name: b.name, sha: b.sha });
-  if (!r.ok) return toast(r.error, 'error');
-  toast('تم حذف النسخة', 'success'); loadBackups();
-}
-async function deleteAll() {
-  if ($('wipeConfirm').value.trim() !== 'حذف جميع البيانات') return toast('اكتب عبارة التأكيد كما هي: حذف جميع البيانات', 'error');
-  if (!$('wipePass').value) return toast('اكتب كلمة مرور المعلم', 'error');
-  if (!confirm('هذا آخر تأكيد: سيُحذف كل الطلاب والأنشطة والدرجات والرسائل نهائياً. متابعة؟')) return;
-  const r = await api('deleteAll', { password: $('wipePass').value });
-  if (!r.ok) return toast(r.error, 'error');
-  $('wipeConfirm').value = ''; $('wipePass').value = '';
-  toast('تم حذف جميع البيانات. يمكنك البدء من جديد', 'success');
-}
-async function changePassword() {
-  const r = await api('changePassword', { oldPassword: $('oldPass').value, newPassword: $('newPass').value });
-  if (r.ok) { toast('تم تغيير كلمة المرور', 'success'); $('oldPass').value = ''; $('newPass').value = ''; }
-  else if (r.error !== 'network') toast(r.error, 'error');
-}
-
-// ================= بدء التشغيل =================
-paintArt();
-document.title = 'بوابة الدرجات — ' + SCHOOL_NAME;
-$('headerSub').textContent = SCHOOL_NAME;
-// يُستدعى عندما تجهز طبقة البيانات (Firebase)
-window.startApp = function () {
-  if (!window.DB.configured) { $('setupWarn').classList.remove('hidden'); return; }
-  let first = true;
-  window.DB.onAuth(async email => {
-    if (state.verifying) return;
-    if (email) return enterTeacher();
-    if (first) {
-      first = false;
-      const p = store.get('stuPin');
-      if (p) { const r = await api('studentLogin', { password: p }); if (r.ok) { state.studentPin = p; showStudent(r); } else store.del('stuPin'); }
-    }
-  });
-};
-if (window.__dbReady) window.startApp();
-</script>
 <script type="module">
-// ===== طبقة البيانات لبوابة الدرجات: Firebase (Firestore + Authentication) =====
-// البوابة للعرض: الطلاب والأنشطة والدرجات والملاحظات تُنشر من «سجل المعلم» تلقائياً.
-// هنا: دخول المعلم والطالب، الرسائل، الأرقام السرية، النسخ الاحتياطي، المزامنة مع Google Sheets، حذف جميع البيانات.
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js';
-import {
-  getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
-  EmailAuthProvider, reauthenticateWithCredential, updatePassword
-} from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-auth.js';
-import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  collection, collectionGroup, doc, getDoc, getDocs, addDoc, updateDoc,
-  writeBatch, onSnapshot, serverTimestamp
-} from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
+import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
 
-/** @type {any} */
-const W = window;
-const STATUS_AR = { new: 'جديدة', read: 'مقروءة', replied: 'تم الرد' };
+const app = initializeApp({
+  apiKey: 'AIzaSyCWQAPEIyVMiQvwsTsjl3dQA4_ueswk-lc',
+  authDomain: 'dirar-grades.firebaseapp.com',
+  projectId: 'dirar-grades',
+  appId: '1:1003090635059:web:178c24af3b0214c156b646'
+});
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = n => n == null || n === '' ? '' : (Number.isInteger(+n) ? String(+n) : String(Math.round(+n * 100) / 100));
+const normDigits = s => String(s || '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const STATUS = { A: 'غائب', L: 'متأخر', E: 'لا يستحق' };
+const LS_KEY = 'dirar_portal_sid';
+let meta = null, current = null, subTab = {};
 
-const cfg = W.FIREBASE_CONFIG || {};
-const configured = !!(cfg.apiKey && cfg.projectId && String(cfg.apiKey).indexOf('PASTE') === -1);
-
-/** @type {import('firebase/app').FirebaseApp} */ let app;
-/** @type {import('firebase/auth').Auth} */ let auth;
-/** @type {import('firebase/firestore').Firestore} */ let db;
-if (configured) {
-  app = initializeApp(cfg);
-  auth = getAuth(app);
-  try {
-    db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
-  } catch (e) {
-    db = initializeFirestore(app, {});
-  }
-}
-
-// ---------- أدوات ----------
-const pad = (/** @type {number} */ n) => String(n).padStart(2, '0');
-/** @param {any} v */
-function fmtDate(v) {
-  if (!v) return '';
-  const d = typeof v.toDate === 'function' ? v.toDate() : new Date(v);
-  if (isNaN(d.getTime())) return String(v);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-/** @param {any} v */
-const msOf = v => v && typeof v.toDate === 'function' ? v.toDate().getTime() : (typeof v === 'number' ? v : 0);
-// رقم صفحة الطالب مشتق من رقمه السري (نفس الطريقة في سجل المعلم)
-/** @param {string} pin */
-async function keyOf(pin) {
-  const bytes = new TextEncoder().encode('dirar-portal:' + String(pin).trim());
-  const hash = await crypto.subtle.digest('SHA-256', bytes);
+async function sha(text) {
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
 }
-/** @param {Record<string, boolean>} used */
-function newPin(used) {
-  let p;
-  do { p = String(Math.floor(100000 + Math.random() * 900000)); } while (used[p]);
-  used[p] = true;
-  return p;
+const fmtDay = d => { if (!d) return ''; const [y, m, dd] = String(d).split('-'); return dd ? `${+dd}/${+m}/${y}` : d; };
+
+async function loadMeta() {
+  try { const s = await getDoc(doc(db, 'school', 'meta')); meta = s.exists() ? s.data() : {}; } catch (e) { meta = {}; }
+  if (meta.name) { $('schoolName').textContent = meta.name; document.title = 'بوابة الدرجات — ' + meta.name; }
 }
-/** @param {any} e */
-function errText(e) {
-  const code = (e && e.code) || '';
-  if (/invalid-credential|wrong-password|user-not-found|invalid-email|invalid-login/.test(code)) return 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
-  if (/too-many-requests/.test(code)) return 'محاولات كثيرة. انتظر قليلاً ثم حاول مرة أخرى';
-  if (/permission-denied/.test(code)) return 'لا تملك صلاحية لهذه العملية (تأكد من بريد المعلم في قواعد الحماية)';
-  if (/requires-recent-login/.test(code)) return 'سجّل الخروج ثم الدخول مرة أخرى قبل تغيير كلمة المرور';
-  if (/weak-password/.test(code)) return 'كلمة المرور ضعيفة (6 أحرف على الأقل)';
-  if (/^gh-|bad-backup-pass/.test(code)) return e.message;
-  if (/unavailable|network/.test(code)) return 'تعذّر الاتصال. تحقق من الإنترنت';
-  return 'حدث خطأ: ' + (e && e.message ? e.message : code);
+
+async function openStudent(sid) {
+  const p = await getDoc(doc(db, 'pub', sid));
+  if (!p.exists()) return false;
+  const subs = await getDocs(collection(db, 'pub', sid, 'subj'));
+  let list = subs.docs.map(d => ({ id: d.id, ...d.data() }));
+  if (meta?.term) list = list.filter(x => !x.term || x.term === meta.term);
+  list.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.subject).localeCompare(String(b.subject), 'ar'));
+  current = { sid, info: p.data(), subjects: list };
+  render();
+  return true;
 }
-// ينفّذ العمليات على دفعات (حد Firestore 500 عملية للدفعة)
-/** @param {Array<(b: import('firebase/firestore').WriteBatch) => void>} ops */
-async function commitOps(ops) {
-  for (let i = 0; i < ops.length; i += 400) {
-    const b = writeBatch(db);
-    ops.slice(i, i + 400).forEach(op => op(b));
-    await b.commit();
+
+function cellHTML(x) {
+  if (x.s) return `<span class="lbl ${esc(x.s)}">${STATUS[x.s] || x.s}</span>`;
+  if (x.v == null) return '<span class="lbl none">لم تُرصد</span>';
+  return `<span class="score">${fmt(x.v)}</span>`;
+}
+function groupNotes(notes) {
+  const map = new Map();
+  for (const n of notes || []) {
+    const k = n.t + '|' + n.x;
+    const g = map.get(k) || { t: n.t, x: n.x, n: 0, last: '' };
+    g.n++; if (!g.last || String(n.d) > g.last) g.last = String(n.d || '');
+    map.set(k, g);
   }
+  return [...map.values()].sort((a, b) => b.last.localeCompare(a.last));
+}
+function caHTML(s) {
+  if (!s.ca?.length) return '<div class="empty">لا توجد أنشطة تقويم مستمر بعد.</div>';
+  return `<table><thead><tr><th>#</th><th>النشاط</th><th class="num">الدرجة</th><th class="num">من</th></tr></thead><tbody>
+    ${s.ca.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.n)}</td><td class="num">${cellHTML(x)}</td><td class="num">${fmt(x.max)}</td></tr>`).join('')}
+    <tr class="total"><td></td><td>المجموع</td><td class="num"><span class="total-big">${s.caGraded ? fmt(s.caTotal) : '—'}</span></td><td class="num">${fmt(s.caMax)}</td></tr></tbody></table>
+    <p class="hint">الغياب والتأخر و«لا يستحق» تُحسب صفراً في المجموع.</p>`;
+}
+function exHTML(s) {
+  if (!s.ex?.length) return '<div class="empty">لا توجد أنشطة إضافية بعد.</div>';
+  return `<table><thead><tr><th>النشاط</th><th class="num">التاريخ</th><th class="num">الدرجة</th><th class="num">من</th></tr></thead><tbody>
+    ${s.ex.map(x => `<tr><td>${esc(x.n)}</td><td class="num">${esc(fmtDay(x.date))}</td><td class="num">${cellHTML(x)}</td><td class="num">${fmt(x.max)}</td></tr>`).join('')}</tbody></table>`;
+}
+function notesHTML(s) {
+  const g = groupNotes(s.notes);
+  if (!g.length) return '<div class="empty">لا توجد ملاحظات.</div>';
+  return g.map(n => `<div class="note ${n.t === 'imp' ? 'imp' : 'pos'}"><span class="ic">${n.t === 'imp' ? '✋' : '👍'}</span>
+    <div class="x"><div>${esc(n.x)}</div><div class="d">${n.n > 1 ? 'آخر مرة ' : ''}${esc(fmtDay(n.last))}</div></div>${n.n > 1 ? `<span class="cnt">×${n.n}</span>` : ''}</div>`).join('');
 }
 
-// ---------- بيانات المعلم (لحظية) ----------
-/** @type {any} */
-const T = { students: null, activities: null, grades: null, messages: null, classes: [], unsubs: [], onData: null, sync: null, syncTimer: 0, lastSync: '', github: null };
+function render() {
+  const { info, subjects } = current;
+  $('loginView').classList.add('hidden'); $('studentView').classList.remove('hidden'); $('outBtn').classList.remove('hidden');
+  $('stName').textContent = info.name || '';
+  $('stMeta').textContent = [info.cls ? 'الصف ' + info.cls : '', meta?.termName || ''].filter(Boolean).join(' · ');
+  $('stAv').innerHTML = info.photo ? `<img src="${esc(info.photo)}" alt="">` : esc((info.name || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''));
+  if (!subjects.length) {
+    $('subjTabs').innerHTML = '';
+    $('panels').innerHTML = '<div class="card empty">لم تُنشر درجات بعد. ستظهر هنا عندما يرصدها المعلمون.</div>';
+    return;
+  }
+  const active = subjects.find(x => x.id === current.active) ? current.active : subjects[0].id;
+  current.active = active;
+  $('subjTabs').innerHTML = subjects.map(x => `<button class="${x.id === active ? 'on' : ''}" data-s="${esc(x.id)}">${esc(x.subject)}</button>`).join('');
+  $('panels').innerHTML = subjects.map(x => {
+    const t = subTab[x.id] || 'ca';
+    const nNotes = groupNotes(x.notes).length;
+    return `<div class="card subj panel ${x.id === active ? '' : 'hidden'}" data-p="${esc(x.id)}">
+      <div class="subhead"><h3>${esc(x.subject)}</h3><span class="t">${x.teacher ? 'المعلم: ' + esc(x.teacher) : ''}</span></div>
+      <div class="seg">
+        <button class="${t === 'ca' ? 'on' : ''}" data-t="ca" data-s="${esc(x.id)}">التقويم المستمر</button>
+        <button class="${t === 'ex' ? 'on' : ''}" data-t="ex" data-s="${esc(x.id)}">الأنشطة الإضافية<span class="n">${(x.ex || []).length}</span></button>
+        <button class="${t === 'notes' ? 'on' : ''}" data-t="notes" data-s="${esc(x.id)}">الملاحظات<span class="n">${nNotes}</span></button>
+      </div>
+      <div class="screen-only">${t === 'ex' ? exHTML(x) : t === 'notes' ? notesHTML(x) : caHTML(x)}</div>
+      <div class="print-only"><h4>التقويم المستمر</h4>${caHTML(x)}${x.ex?.length ? `<h4>الأنشطة الإضافية</h4>${exHTML(x)}` : ''}${nNotes ? `<h4>الملاحظات</h4>${notesHTML(x)}` : ''}</div>
+    </div>`;
+  }).join('');
+  const times = subjects.map(x => x.at?.toDate ? x.at.toDate() : null).filter(Boolean).sort((a, b) => b - a);
+  $('updated').textContent = times.length ? 'آخر تحديث: ' + times[0].toLocaleString('ar-OM', { dateStyle: 'medium', timeStyle: 'short' }) : '';
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-s]'); if (!b || !current) return;
+  if (b.dataset.t) subTab[b.dataset.s] = b.dataset.t; else current.active = b.dataset.s;
+  render();
+});
+window.addEventListener('beforeprint', () => document.querySelectorAll('.screen-only').forEach(x => x.classList.add('hidden')));
+window.addEventListener('afterprint', () => document.querySelectorAll('.screen-only').forEach(x => x.classList.remove('hidden')));
 
-function teacherData() {
-  if (!T.students || !T.activities || !T.grades || !T.messages) return null;
-  /** @type {Record<string, Record<string, number>>} */ const grades = {};
-  /** @type {Record<string, Record<string, string>>} */ const statuses = {};
-  T.grades.forEach((/** @type {any} */ g) => {
-    Object.keys(g.scores || {}).forEach(sid => { (grades[sid] = grades[sid] || {})[g.id] = Number(g.scores[sid]); });
-    Object.keys(g.status || {}).forEach(sid => { (statuses[sid] = statuses[sid] || {})[g.id] = g.status[sid]; });
-  });
-  const classOrder = Object.fromEntries((T.classes || []).map((/** @type {any} */ c, /** @type {number} */ i) => [c.name, c.order ?? i]));
-  const names = [...new Set([...(T.classes || []).map((/** @type {any} */ c) => c.name), ...T.students.map((/** @type {any} */ s) => s.cls)].filter(Boolean))];
-  const classes = names.sort((a, b) => (classOrder[a] ?? 999) - (classOrder[b] ?? 999) || String(a).localeCompare(String(b), 'ar', { numeric: true }));
-  return {
-    ok: true,
-    students: T.students.map((/** @type {any} */ s) => ({ id: s.id, name: s.name, cls: s.cls, password: s.pin || '', order: s.order ?? 0, notes: s.notes || [] }))
-      .sort((/** @type {any} */ a, /** @type {any} */ b) => (classOrder[a.cls] ?? 999) - (classOrder[b.cls] ?? 999) || a.order - b.order),
-    activities: T.activities.map((/** @type {any} */ a) => ({ id: a.id, name: a.name, max: Number(a.max), classes: a.classes || 'الكل', date: a.date || '', order: a.order ?? 0 }))
-      .sort((/** @type {any} */ x, /** @type {any} */ y) => (x.order - y.order) || String(x.date).localeCompare(String(y.date))),
-    grades, statuses,
-    messages: T.messages.slice().sort((/** @type {any} */ x, /** @type {any} */ y) => (y.ts || 0) - (x.ts || 0)),
-    classes
-  };
-}
-function emit() { const d = teacherData(); if (d && T.onData) T.onData(d); }
-function stopWatching() { T.unsubs.forEach((/** @type {() => void} */ u) => u()); T.unsubs = []; T.students = T.activities = T.grades = T.messages = null; }
-
-/** @param {(d: any) => void} onData @param {(msg: string) => void} onError */
-function watchTeacher(onData, onError) {
-  stopWatching();
-  T.onData = onData;
-  const fail = (/** @type {any} */ e) => onError(errText(e));
-  T.unsubs.push(onSnapshot(collection(db, 'students'), s => { T.students = s.docs.map(d => ({ id: d.id, ...d.data() })); emit(); }, fail));
-  T.unsubs.push(onSnapshot(collection(db, 'activities'), s => { T.activities = s.docs.map(d => ({ id: d.id, ...d.data() })); emit(); }, fail));
-  T.unsubs.push(onSnapshot(collection(db, 'grades'), s => { T.grades = s.docs.map(d => ({ id: d.id, scores: d.data().scores || {}, status: d.data().status || {} })); emit(); }, fail));
-  T.unsubs.push(onSnapshot(collectionGroup(db, 'messages'), s => {
-    T.messages = s.docs.map(d => {
-      const m = d.data();
-      return {
-        id: d.id, path: d.ref.path,
-        studentId: m.sid || '', name: m.name || '', cls: m.cls || '', text: m.text || '',
-        date: fmtDate(m.date), ts: msOf(m.date),
-        status: STATUS_AR[/** @type {'new'} */ (m.status)] || 'جديدة', reply: m.reply || '', replyDate: fmtDate(m.replyDate)
-      };
-    });
-    emit();
-  }, fail));
-  T.unsubs.push(onSnapshot(doc(db, 'config', 'classes'), s => { T.classes = s.exists() ? (s.data().list || []) : []; emit(); }, () => {}));
-  T.unsubs.push(onSnapshot(doc(db, 'config', 'sync'), s => { T.sync = s.exists() ? s.data() : null; }, () => {}));
-  T.unsubs.push(onSnapshot(doc(db, 'config', 'github'), s => { T.github = s.exists() ? s.data() : null; }, () => {}));
-}
-function current() { const d = teacherData(); if (!d) throw new Error('البيانات لم تُحمّل بعد'); return d; }
-
-// ---------- المزامنة مع Google Sheets (اختيارية) ----------
-function scheduleSync() {
-  if (!T.sync || !T.sync.url) return;
-  clearTimeout(T.syncTimer);
-  T.syncTimer = setTimeout(() => { syncNow().catch(() => {}); }, 3000);
-}
-async function syncNow() {
-  if (!T.sync || !T.sync.url) return { ok: false, error: 'لم تُضبط المزامنة مع Google Sheets بعد' };
-  const d = current();
-  const res = await fetch(T.sync.url, {
-    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ action: 'mirror', key: T.sync.key, data: { students: d.students, activities: d.activities, grades: d.grades, messages: d.messages } })
-  });
-  const r = await res.json();
-  if (r.ok) T.lastSync = fmtDate(new Date());
-  return r;
-}
-
-// ---------- التشفير (للنسخ الاحتياطية في مستودع عام) ----------
-/** @param {ArrayBuffer|Uint8Array} buf */
-const b64 = buf => { const u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let t = ''; for (let i = 0; i < u.length; i += 0x8000) t += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(t); };
-/** @param {string} str @returns {any} */
-const unb64 = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
-/** @param {string} pass @param {any} salt @param {number} iter */
-async function deriveKey(pass, salt, iter) {
-  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
-}
-/** @param {any} obj @param {string} pass */
-async function encryptJSON(obj, pass) {
-  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), iter = 200000;
-  const key = await deriveKey(pass, salt, iter);
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
-  return { kdf: 'PBKDF2-SHA256', iter, salt: b64(salt), iv: b64(iv), data: b64(ct) };
-}
-/** @param {any} box @param {string} pass */
-async function decryptJSON(box, pass) {
-  const key = await deriveKey(pass, unb64(box.salt), Number(box.iter));
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const pin = normDigits($('pin').value).replace(/\D/g, '');
+  const err = $('loginErr'), btn = $('loginBtn'); err.textContent = '';
+  if (pin.length < 4) { err.textContent = 'أدخل الرقم السري'; return; }
+  btn.disabled = true;
   try {
-    const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(box.iv) }, key, unb64(box.data));
-    return JSON.parse(new TextDecoder().decode(pt));
-  } catch (e) { throw Object.assign(new Error('كلمة مرور النسخة الاحتياطية غير صحيحة'), { code: 'bad-backup-pass' }); }
-}
-
-// ---------- GitHub (النسخ الاحتياطية في المستودع) ----------
-const BACKUP_DIR = 'backups';
-function gh() {
-  const g = T.github;
-  if (!g || !g.owner || !g.repo || !g.token) throw Object.assign(new Error('اضبط إعدادات النسخ الاحتياطي في GitHub أولاً'), { code: 'gh-config' });
-  return g;
-}
-/** @param {string} path @param {RequestInit & {raw?: boolean}} [opts] */
-async function ghFetch(path, opts = {}) {
-  const g = gh();
-  const res = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}${path}`, {
-    ...opts,
-    headers: { Authorization: 'Bearer ' + g.token, Accept: opts.raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) }
-  });
-  if (res.status === 401) throw Object.assign(new Error('رمز GitHub غير صالح أو انتهت صلاحيته'), { code: 'gh-auth' });
-  if (res.status === 403) throw Object.assign(new Error('رمز GitHub لا يملك صلاحية الكتابة في هذا المستودع'), { code: 'gh-perm' });
-  return res;
-}
-/** @param {string} url */
-function parseRepo(url) {
-  const m = String(url || '').trim().replace(/\.git$/, '').match(/(?:github\.com\/)?([A-Za-z0-9-]+)\/([A-Za-z0-9._-]+)\/?$/);
-  return m ? { owner: m[1], repo: m[2] } : null;
-}
-/** @param {Date} d */
-function stamp(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`; }
-/** @param {string} name */
-function stampLabel(name) {
-  const m = name.match(/(\d{4})-(\d{2})-(\d{2})_(\d{2})-(\d{2})-(\d{2})/);
-  return m ? `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}:${m[6]}` : name;
-}
-// Firestore Timestamp ← رقم، حتى تُحفظ النسخة بصيغة JSON
-/** @param {any} v @returns {any} */
-function plain(v) {
-  if (v && typeof v.toDate === 'function') return { __ms: v.toDate().getTime() };
-  if (Array.isArray(v)) return v.map(plain);
-  if (v && typeof v === 'object') { /** @type {any} */ const o = {}; for (const k in v) o[k] = plain(v[k]); return o; }
-  return v;
-}
-/** @param {any} v @returns {any} */
-function revive(v) {
-  if (v && typeof v === 'object' && '__ms' in v) return new Date(v.__ms);
-  if (Array.isArray(v)) return v.map(revive);
-  if (v && typeof v === 'object') { /** @type {any} */ const o = {}; for (const k in v) o[k] = revive(v[k]); return o; }
-  return v;
-}
-// كل مستندات البوابة كما هي (الطلاب، الأنشطة، الدرجات، صفحات الطلاب، الرسائل، قائمة الصفوف)
-async function snapshotDocs() {
-  /** @type {Record<string, any>} */ const docs = {};
-  for (const col of ['students', 'activities', 'grades', 'portal']) {
-    const snap = await getDocs(collection(db, col));
-    snap.docs.forEach(d => { docs[col + '/' + d.id] = plain(d.data()); });
-  }
-  const msgs = await getDocs(collectionGroup(db, 'messages'));
-  msgs.docs.forEach(d => { docs[d.ref.path] = plain(d.data()); });
-  const cls = await getDoc(doc(db, 'config', 'classes'));
-  if (cls.exists()) docs['config/classes'] = plain(cls.data());
-  return docs;
-}
-// يحذف كل بيانات البوابة. الإعدادات (المزامنة والنسخ الاحتياطي) تبقى.
-async function wipeAll() {
-  const ops = [];
-  for (const col of ['students', 'activities', 'grades']) {
-    const snap = await getDocs(collection(db, col));
-    snap.docs.forEach(d => ops.push((/** @type {any} */ b) => b.delete(d.ref)));
-  }
-  const msgs = await getDocs(collectionGroup(db, 'messages'));
-  msgs.docs.forEach(d => ops.push((/** @type {any} */ b) => b.delete(d.ref)));
-  const portals = await getDocs(collection(db, 'portal'));
-  portals.docs.forEach(d => ops.push((/** @type {any} */ b) => b.delete(d.ref)));
-  ops.push((/** @type {any} */ b) => b.delete(doc(db, 'config', 'classes')));
-  await commitOps(ops);
-  return ops.length;
-}
-/** @param {Record<string, any>} docs */
-async function writeDocs(docs) {
-  const ops = Object.entries(docs).map(([path, data]) => (/** @type {any} */ b) => b.set(doc(db, path), revive(data)));
-  await commitOps(ops);
-  const count = (/** @type {string} */ p) => Object.keys(docs).filter(k => k.startsWith(p) && k.split('/').length === 2).length;
-  return { students: count('students/'), activities: count('activities/'), messages: Object.keys(docs).filter(k => k.includes('/messages/')).length };
-}
-
-// ---------- العمليات ----------
-/** @type {Record<string, (p: any) => Promise<any>>} */
-const actions = {
-  async teacherLogin(p) {
-    await signInWithEmailAndPassword(auth, String(p.email || '').trim(), String(p.password || ''));
-    try {
-      await getDoc(doc(db, 'config', 'sync')); // يتحقق أن هذا الحساب مسموح له في قواعد الحماية
-    } catch (e) {
-      await signOut(auth);
-      return { ok: false, error: 'هذا الحساب ليس حساب المعلم. أضف بريدك إلى قواعد الحماية في Firebase' };
+    const k = await getDoc(doc(db, 'keys', await sha('dirar-portal:' + pin)));
+    if (!k.exists() || !(await openStudent(k.data().sid))) {
+      await new Promise(r => setTimeout(r, 700));
+      err.textContent = 'الرقم السري غير صحيح'; return;
     }
-    return { ok: true };
-  },
-  async logout() { stopWatching(); await signOut(auth); return { ok: true }; },
-
-  async studentLogin(p) {
-    const pin = String(p.password || '').trim();
-    if (!pin) return { ok: false, error: 'أدخل الرقم السري' };
-    const key = await keyOf(pin);
-    const snap = await getDoc(doc(db, 'portal', key));
-    if (!snap.exists()) {
-      await new Promise(r => setTimeout(r, 800));
-      return { ok: false, error: 'الرقم السري غير صحيح' };
-    }
-    const pd = /** @type {any} */ (snap.data());
-    const ms = await getDocs(collection(db, 'portal', key, 'messages'));
-    const messages = ms.docs.map(d => {
-      const m = d.data();
-      return { id: d.id, text: m.text, date: fmtDate(m.date), ts: msOf(m.date), reply: m.reply || '', replyDate: fmtDate(m.replyDate) };
-    }).sort((a, b) => b.ts - a.ts);
-    /** @type {Record<string, number>} */ const grades = {};
-    /** @type {Record<string, string>} */ const statuses = {};
-    const activities = (pd.items || []).map((/** @type {any} */ it) => {
-      if (it.status) statuses[it.id] = it.status;
-      else if (it.score !== null && it.score !== undefined) grades[it.id] = Number(it.score);
-      return { id: it.id, name: it.name, max: Number(it.max), date: it.date };
-    });
-    return { ok: true, key, student: { id: pd.sid, name: pd.name, cls: pd.cls }, activities, grades, statuses, notes: pd.notes || [], messages };
-  },
-  async studentMessage(p) {
-    const r = await actions.studentLogin(p);
-    if (!r.ok) return r;
-    const text = String(p.message || '').trim().slice(0, 1000);
-    if (!text) return { ok: false, error: 'اكتب الرسالة أولاً' };
-    await addDoc(collection(db, 'portal', r.key, 'messages'), {
-      text, sid: r.student.id, name: r.student.name, cls: r.student.cls,
-      date: serverTimestamp(), status: 'new', reply: '', replyDate: ''
-    });
-    return actions.studentLogin(p);
-  },
-
-  async getAll() { return current(); },
-
-  // رقم سري جديد لطالب (مثلاً إذا ضاعت بطاقته). صفحته ورسائله تنتقل إلى الرقم الجديد.
-  async generatePasswords(p) {
-    const d = current();
-    /** @type {Record<string, boolean>} */ const used = {};
-    d.students.forEach(s => { if (s.password) used[s.password] = true; });
-    const s = d.students.find(x => x.id === p.studentId);
-    if (!s) return { ok: false, error: 'الطالب غير موجود' };
-    const pin = newPin(used);
-    const newKey = await keyOf(pin);
-    const ops = [(/** @type {any} */ b) => b.update(doc(db, 'students', s.id), { pin, sig: '' })];
-    if (s.password) {
-      const oldKey = await keyOf(s.password);
-      const page = await getDoc(doc(db, 'portal', oldKey));
-      if (page.exists()) { const data = page.data(); ops.push((/** @type {any} */ b) => b.set(doc(db, 'portal', newKey), data)); }
-      const ms = await getDocs(collection(db, 'portal', oldKey, 'messages'));
-      ms.docs.forEach(m => {
-        const data = m.data();
-        ops.push((/** @type {any} */ b) => b.set(doc(db, 'portal', newKey, 'messages', m.id), data));
-        ops.push((/** @type {any} */ b) => b.delete(m.ref));
-      });
-      ops.push((/** @type {any} */ b) => b.delete(doc(db, 'portal', oldKey)));
-    }
-    await commitOps(ops);
-    scheduleSync();
-    return { ok: true, generated: 1 };
-  },
-
-  async replyMessage(p) {
-    const m = (T.messages || []).find((/** @type {any} */ x) => x.id === p.id);
-    if (!m) return { ok: false, error: 'الرسالة غير موجودة' };
-    await updateDoc(doc(db, m.path), { reply: String(p.reply || '').trim(), status: 'replied', replyDate: serverTimestamp() });
-    scheduleSync();
-    return { ok: true };
-  },
-  async markRead(p) {
-    const m = (T.messages || []).find((/** @type {any} */ x) => x.id === p.id);
-    if (!m) return { ok: false, error: 'الرسالة غير موجودة' };
-    await updateDoc(doc(db, m.path), { status: 'read' });
-    scheduleSync();
-    return { ok: true };
-  },
-
-  async changePassword(p) {
-    const user = auth.currentUser;
-    if (!user || !user.email) return { ok: false, error: 'سجّل الدخول أولاً' };
-    if (String(p.newPassword || '').length < 6) return { ok: false, error: 'كلمة المرور الجديدة قصيرة (6 أحرف على الأقل)' };
-    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, String(p.oldPassword || '')));
-    await updatePassword(user, String(p.newPassword));
-    return { ok: true };
-  },
-
-  async saveSync(p) {
-    const url = String(p.url || '').trim(), key = String(p.key || '').trim();
-    if (url && url.indexOf('https://script.google.com/') !== 0) return { ok: false, error: 'رابط المزامنة يجب أن يبدأ بـ https://script.google.com/' };
-    const b = writeBatch(db);
-    b.set(doc(db, 'config', 'sync'), { url, key });
-    await b.commit();
-    T.sync = { url, key };
-    if (!url) return { ok: true };
-    const r = await syncNow();
-    return r.ok ? { ok: true, synced: true } : { ok: false, error: 'حُفظت الإعدادات لكن المزامنة فشلت: ' + (r.error || '') };
-  },
-  async syncNow() { return syncNow(); },
-  async syncInfo() { return { ok: true, url: (T.sync && T.sync.url) || '', key: (T.sync && T.sync.key) || '', last: T.lastSync }; },
-
-  // ----- النسخ الاحتياطي في GitHub -----
-  async saveGithub(p) {
-    const r = parseRepo(p.repo);
-    if (!r) return { ok: false, error: 'اكتب رابط المستودع مثل https://github.com/majees/grades' };
-    const prev = T.github || {};
-    const token = String(p.token || '').trim() || prev.token || '';
-    const pass = String(p.pass || '') || prev.pass || '';
-    if (!token) return { ok: false, error: 'الصق رمز الوصول (Token) من GitHub' };
-    if (pass.length < 8) return { ok: false, error: 'كلمة مرور النسخ الاحتياطية 8 أحرف على الأقل' };
-    T.github = { owner: r.owner, repo: r.repo, token, pass };
-    const res = await ghFetch('');
-    if (res.status === 404) return { ok: false, error: 'المستودع غير موجود، أو الرمز لا يملك صلاحية عليه' };
-    const info = await res.json();
-    if (info.permissions && info.permissions.push === false) return { ok: false, error: 'الرمز لا يملك صلاحية الكتابة (Contents: Read and write)' };
-    const b = writeBatch(db);
-    b.set(doc(db, 'config', 'github'), T.github);
-    await b.commit();
-    return { ok: true };
-  },
-  async githubInfo() {
-    const g = T.github || {};
-    return { ok: true, repo: g.owner ? `https://github.com/${g.owner}/${g.repo}` : '', hasToken: !!g.token, hasPass: !!g.pass };
-  },
-  async backupNow() {
-    const g = gh();
-    const docs = await snapshotDocs();
-    const now = new Date();
-    const name = `backup-${stamp(now)}.json`;
-    const count = (/** @type {string} */ p) => Object.keys(docs).filter(k => k.startsWith(p) && k.split('/').length === 2).length;
-    const file = {
-      app: 'dirar-grades-portal', version: 2, createdAt: now.toISOString(), createdLocal: stampLabel(name),
-      counts: { students: count('students/'), activities: count('activities/'), messages: Object.keys(docs).filter(k => k.includes('/messages/')).length },
-      encrypted: await encryptJSON({ docs }, g.pass)
-    };
-    const content = b64(new TextEncoder().encode(JSON.stringify(file)));
-    const res = await ghFetch(`/contents/${BACKUP_DIR}/${name}`, { method: 'PUT', body: JSON.stringify({ message: 'نسخة احتياطية ' + file.createdLocal, content }) });
-    if (!res.ok) return { ok: false, error: 'فشل حفظ النسخة في GitHub (' + res.status + ')' };
-    return { ok: true, name, label: file.createdLocal, counts: file.counts };
-  },
-  async listBackups() {
-    const res = await ghFetch(`/contents/${BACKUP_DIR}`);
-    if (res.status === 404) return { ok: true, backups: [] };
-    if (!res.ok) return { ok: false, error: 'تعذّر قراءة قائمة النسخ (' + res.status + ')' };
-    const items = await res.json();
-    const backups = (Array.isArray(items) ? items : []).filter((/** @type {any} */ f) => f.type === 'file' && /^backup-.*\.json$/.test(f.name))
-      .map((/** @type {any} */ f) => ({ name: f.name, label: stampLabel(f.name), size: f.size, sha: f.sha }))
-      .sort((/** @type {any} */ a, /** @type {any} */ b) => b.name.localeCompare(a.name));
-    return { ok: true, backups };
-  },
-  async restoreBackup(p) {
-    const res = await ghFetch(`/contents/${BACKUP_DIR}/${encodeURIComponent(p.name)}`, { raw: true });
-    if (!res.ok) return { ok: false, error: 'تعذّر تنزيل النسخة (' + res.status + ')' };
-    const file = await res.json();
-    if (file.app !== 'dirar-grades-portal' || !file.encrypted) return { ok: false, error: 'هذا الملف ليس نسخة احتياطية من البوابة' };
-    const data = await decryptJSON(file.encrypted, String(p.pass || '') || (T.github && T.github.pass) || '');
-    if (!data.docs) return { ok: false, error: 'هذه النسخة من إصدار قديم للبوابة ولا تناسب الإصدار الحالي' };
-    await wipeAll();
-    const counts = await writeDocs(data.docs);
-    scheduleSync();
-    return { ok: true, label: file.createdLocal, ...counts };
-  },
-  async deleteBackup(p) {
-    const res = await ghFetch(`/contents/${BACKUP_DIR}/${encodeURIComponent(p.name)}`, { method: 'DELETE', body: JSON.stringify({ message: 'حذف نسخة احتياطية', sha: p.sha }) });
-    if (!res.ok) return { ok: false, error: 'تعذّر حذف النسخة (' + res.status + ')' };
-    return { ok: true };
-  },
-
-  // ----- حذف جميع البيانات (بداية نظيفة؛ سجل المعلم يعيد نشر ما فيه بأرقام سرية جديدة) -----
-  async deleteAll(p) {
-    const user = auth.currentUser;
-    if (!user || !user.email) return { ok: false, error: 'سجّل الدخول أولاً' };
-    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, String(p.password || '')));
-    const n = await wipeAll();
-    scheduleSync();
-    return { ok: true, deleted: n };
-  }
+    if ($('remember').checked) localStorage.setItem(LS_KEY, k.data().sid);
+    $('pin').value = '';
+  } catch (ex) {
+    console.error(ex);
+    err.textContent = /unavailable|network|offline/i.test(ex.code || ex.message || '') ? 'تعذّر الاتصال. تحقق من الإنترنت' : 'تعذّر الدخول، حاول مرة أخرى';
+  } finally { btn.disabled = false; }
+});
+window.logout = () => {
+  localStorage.removeItem(LS_KEY); current = null; subTab = {};
+  $('studentView').classList.add('hidden'); $('loginView').classList.remove('hidden'); $('outBtn').classList.add('hidden');
 };
 
-W.DB = {
-  configured,
-  /** @param {string} action @param {any} payload */
-  async call(action, payload) {
-    if (!configured) return { ok: false, error: 'لم تُضبط إعدادات Firebase في ملف index.html' };
-    if (!actions[action]) return { ok: false, error: 'إجراء غير معروف' };
-    try { return await actions[action](payload || {}); } catch (e) { return { ok: false, error: errText(e) }; }
-  },
-  watchTeacher,
-  stopWatching,
-  /** @param {(email: string|null) => void} cb */
-  onAuth(cb) { if (!configured) return cb(null); onAuthStateChanged(auth, u => cb(u ? u.email : null)); },
-  teacherEmail() { return auth && auth.currentUser ? auth.currentUser.email : null; }
-};
-if (typeof W.startApp === 'function') W.startApp();
-else W.__dbReady = true;
+await loadMeta();
+const saved = localStorage.getItem(LS_KEY);
+if (saved) { try { if (!(await openStudent(saved))) localStorage.removeItem(LS_KEY); } catch (e) { console.warn(e); } }
 </script>
 </body>
 </html>
