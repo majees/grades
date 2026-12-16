@@ -78,8 +78,22 @@
   .note.imp .cnt { background: #fff3dc; color: var(--warn); }
   .foot { text-align: center; color: var(--muted); font-size: .82rem; margin-top: 18px; }
   .print-only { display: none; }
+  #printArea { display: none; }
+  /* نافذة اختيار الطباعة */
+  .dlg { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .dlg .box { background: #fff; border-radius: 16px; width: min(420px, 100%); padding: 18px; max-height: 90vh; overflow: auto; }
+  .dlg h3 { margin: 0 0 4px; color: var(--brand); }
+  .dlg .opt { display: flex; align-items: center; gap: 10px; width: 100%; text-align: right; border: 1.5px solid var(--line); background: #fff; border-radius: 12px; padding: 12px; margin-top: 8px; cursor: pointer; font-weight: 700; color: var(--ink); }
+  .dlg .opt:hover { border-color: var(--brand); background: var(--brand-2); }
+  .dlg .opt small { display: block; font-weight: 400; color: var(--muted); }
+  .dlg .subs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .dlg .subs button { border: 1.5px solid var(--line); background: #fff; border-radius: 10px; padding: 9px 6px; cursor: pointer; font-weight: 700; }
+  .dlg .subs button:hover { border-color: var(--brand); color: var(--brand); }
   @media (max-width: 520px) { th, td { padding: 9px 5px; font-size: .92rem; } .av { width: 64px; height: 64px; } }
   @media print {
+    @page { size: A4; margin: 8mm; }
+    body.printing > *:not(#printArea) { display: none !important; }
+    body.printing #printArea { display: block !important; }
     header.top, .no-print, .subj-tabs, .seg { display: none !important; }
     body { background: #fff; } main { padding: 0; max-width: none; }
     .card { border: 0; padding: 0 0 10px; break-inside: avoid; }
@@ -121,13 +135,40 @@
         <h2 id="stName"></h2>
         <div class="meta" id="stMeta"></div>
       </div>
-      <button class="btn ghost no-print" onclick="window.print()">🖨️ طباعة</button>
+      <button class="btn ghost no-print" onclick="openPrint()">🖨️ طباعة</button>
     </div>
     <div class="subj-tabs" id="subjTabs"></div>
     <div id="panels"></div>
     <div class="foot" id="updated"></div>
   </section>
 </main>
+<div id="printArea"></div>
+<style>
+  /* ورقة الطباعة */
+  #printArea { font-size: 11px; line-height: 1.35; color: #000; }
+  #printArea .ph { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--brand); padding-bottom: 6px; margin-bottom: 8px; }
+  #printArea .ph img, #printArea .ph .pav { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid #999; display: grid; place-items: center; font-weight: 800; }
+  #printArea .ph .t { flex: 1; }
+  #printArea .ph b { font-size: 15px; }
+  #printArea .ph .m { color: #444; }
+  #printArea .ph .s { text-align: left; color: #444; font-size: 10px; }
+  #printArea table { width: 100%; border-collapse: collapse; margin-bottom: 4px; }
+  #printArea th, #printArea td { border: 1px solid #bbb; padding: 3px 5px; text-align: right; }
+  #printArea th { background: #eef3f1; color: #000; font-size: 10px; }
+  #printArea td.c, #printArea th.c { text-align: center; white-space: nowrap; }
+  #printArea tr.tot td { background: #fbf3e2; font-weight: 800; }
+  #printArea .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; }
+  #printArea .sb { break-inside: avoid; border: 1px solid #ccc; border-radius: 6px; padding: 5px 6px; }
+  #printArea .sb h5 { margin: 0 0 3px; font-size: 12px; color: var(--brand); display: flex; justify-content: space-between; gap: 6px; }
+  #printArea .sb h5 span { color: #444; font-weight: 400; font-size: 10px; }
+  #printArea .line { font-size: 10px; margin-top: 2px; }
+  #printArea .A { color: #b3261e; font-weight: 700; } #printArea .L { color: #b45309; font-weight: 700; } #printArea .E { color: #475569; font-weight: 700; }
+  #printArea h4 { margin: 8px 0 4px; font-size: 12px; color: var(--brand); }
+  #printArea .sum td { font-size: 11px; }
+  #printArea .foot { margin-top: 8px; font-size: 9.5px; color: #444; display: flex; justify-content: space-between; }
+  #printArea.compact { font-size: 9.5px; }
+  #printArea.compact th, #printArea.compact td { padding: 1.5px 4px; }
+</style>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js';
@@ -241,6 +282,71 @@ document.addEventListener('click', e => {
   if (b.dataset.t) subTab[b.dataset.s] = b.dataset.t; else current.active = b.dataset.s;
   render();
 });
+// ---------- الطباعة: مادة واحدة أو كل المواد في ورقة واحدة ----------
+const stShort = s => ({ A: 'غ', L: 'م', E: 'مع' }[s] || s);
+const pval = x => x.s ? `<span class="${esc(x.s)}">${STATUS[x.s] || x.s}</span>` : x.v == null ? '—' : fmt(x.v);
+function printHead(title) {
+  const { info } = current;
+  const ini = esc((info.name || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''));
+  return `<div class="ph">${info.photo ? `<img src="${esc(info.photo)}" alt="">` : `<div class="pav">${ini}</div>`}
+    <div class="t"><b>${esc(info.name || '')}</b><div class="m">${info.cls ? 'الصف ' + esc(info.cls) : ''}${meta?.termName ? ' · ' + esc(meta.termName) : ''}</div></div>
+    <div class="s"><b style="font-size:12px;color:#000">${esc(meta?.name || $('schoolName').textContent)}</b><br>${esc(title)}<br>${new Date().toLocaleDateString('ar-OM')}</div></div>`;
+}
+function printOne(x) {
+  const g = groupNotes(x.notes);
+  return printHead('تقرير مادة ' + x.subject) +
+    `<h4>${esc(x.subject)}${x.teacher ? ` <span style="color:#444;font-weight:400;font-size:11px">— المعلم: ${esc(x.teacher)}</span>` : ''}</h4>
+    <table><thead><tr><th>التقويم المستمر</th><th class="c">الدرجة</th><th class="c">من</th></tr></thead><tbody>
+    ${(x.ca || []).map(a => `<tr><td>${esc(a.n)}</td><td class="c">${pval(a)}</td><td class="c">${fmt(a.max)}</td></tr>`).join('') || '<tr><td colspan="3">لا توجد أنشطة</td></tr>'}
+    ${(x.ca || []).length ? `<tr class="tot"><td>المجموع</td><td class="c">${x.caGraded ? fmt(x.caTotal) : '—'}</td><td class="c">${fmt(x.caMax)}</td></tr>` : ''}</tbody></table>
+    ${(x.ex || []).length ? `<h4>الأنشطة الإضافية</h4><table><thead><tr><th>النشاط</th><th class="c">التاريخ</th><th class="c">الدرجة</th><th class="c">من</th></tr></thead><tbody>
+      ${x.ex.map(a => `<tr><td>${esc(a.n)}</td><td class="c">${esc(fmtDay(a.date))}</td><td class="c">${pval(a)}</td><td class="c">${fmt(a.max)}</td></tr>`).join('')}</tbody></table>` : ''}
+    ${g.length ? `<h4>الملاحظات</h4>${g.map(n => `<div class="line">${n.t === 'imp' ? '✋' : '👍'} ${esc(n.x)}${n.n > 1 ? ` (×${n.n})` : ''} <span style="color:#666">— ${esc(fmtDay(n.last))}</span></div>`).join('')}` : ''}
+    <div class="foot"><span>الغياب والتأخر و«لا يستحق» تُحسب صفراً في المجموع</span><span>توقيع ولي الأمر: ..................</span></div>`;
+}
+function printAll(subjects) {
+  // ملخص ثم بطاقة مضغوطة لكل مادة في عمودين — لتتسع في ورقة A4 واحدة قدر الإمكان
+  const sum = `<table class="sum"><thead><tr><th>المادة</th><th>المعلم</th><th class="c">مجموع التقويم المستمر</th></tr></thead><tbody>
+    ${subjects.map(x => `<tr><td><b>${esc(x.subject)}</b></td><td>${esc(x.teacher || '')}</td><td class="c"><b>${x.caGraded ? fmt(x.caTotal) : '—'}</b> / ${fmt(x.caMax)}</td></tr>`).join('')}</tbody></table>`;
+  const cards = subjects.map(x => {
+    const g = groupNotes(x.notes);
+    return `<div class="sb"><h5>${esc(x.subject)}<span>${x.caGraded ? fmt(x.caTotal) : '—'} / ${fmt(x.caMax)}</span></h5>
+      ${(x.ca || []).length ? `<table><tbody>${x.ca.map(a => `<tr><td>${esc(a.n)}</td><td class="c">${pval(a)}</td><td class="c">${fmt(a.max)}</td></tr>`).join('')}</tbody></table>` : ''}
+      ${(x.ex || []).length ? `<div class="line"><b>إضافية:</b> ${x.ex.map(a => `${esc(a.n)} ${a.s ? `<span class="${esc(a.s)}">${stShort(a.s)}</span>` : a.v == null ? '—' : fmt(a.v)}/${fmt(a.max)}`).join(' · ')}</div>` : ''}
+      ${g.length ? `<div class="line"><b>ملاحظات:</b> ${g.slice(0, 4).map(n => `${n.t === 'imp' ? '✋' : '👍'} ${esc(n.x)}${n.n > 1 ? ` ×${n.n}` : ''}`).join(' · ')}${g.length > 4 ? ' …' : ''}</div>` : ''}</div>`;
+  }).join('');
+  return printHead('تقرير جميع المواد') + sum + `<div class="grid" style="margin-top:6px">${cards}</div>` +
+    `<div class="foot"><span>غ غائب · م متأخر · مع لا يستحق (تُحسب صفراً)</span><span>توقيع ولي الأمر: ..................</span></div>`;
+}
+function doPrint(html, compact) {
+  const area = $('printArea'); area.innerHTML = html; area.className = compact ? 'compact' : '';
+  document.body.classList.add('printing');
+  // نُصغّر تقرير كل المواد تلقائياً إن تجاوز ارتفاع ورقة A4
+  if (compact) {
+    area.style.display = 'block'; area.style.width = '194mm'; area.style.zoom = '';
+    const pageH = 281 * 3.7795; const h = area.scrollHeight;
+    if (h > pageH) area.style.zoom = Math.max(0.62, pageH / h).toFixed(3);
+    area.style.display = ''; area.style.width = '';
+  } else area.style.zoom = '';
+  setTimeout(() => window.print(), 50);
+}
+window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+window.openPrint = () => {
+  const subs = current?.subjects || [];
+  if (!subs.length) { window.print(); return; }
+  const d = document.createElement('div'); d.className = 'dlg no-print';
+  d.innerHTML = `<div class="box"><h3>طباعة التقرير</h3><p class="hint" style="margin:0">اختر ما تريد طباعته</p>
+    <button class="opt" data-all>📄 جميع المواد <small>كل المواد في ورقة واحدة قدر الإمكان</small></button>
+    <div style="margin-top:12px;font-weight:700;font-size:.92rem">أو مادة واحدة:</div>
+    <div class="subs">${subs.map((x, i) => `<button data-i="${i}">${esc(x.subject)}</button>`).join('')}</div>
+    <button class="btn sec" data-x style="width:100%;margin-top:14px">إلغاء</button></div>`;
+  d.addEventListener('click', e => {
+    if (e.target === d || e.target.closest('[data-x]')) { d.remove(); return; }
+    if (e.target.closest('[data-all]')) { d.remove(); doPrint(printAll(subs), true); return; }
+    const b = e.target.closest('[data-i]'); if (b) { d.remove(); doPrint(printOne(subs[+b.dataset.i]), false); }
+  });
+  document.body.appendChild(d);
+};
 window.addEventListener('beforeprint', () => document.querySelectorAll('.screen-only').forEach(x => x.classList.add('hidden')));
 window.addEventListener('afterprint', () => document.querySelectorAll('.screen-only').forEach(x => x.classList.remove('hidden')));
 
