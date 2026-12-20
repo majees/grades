@@ -3,7 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0a4a3d">
+<meta name="theme-color" content="#f4f8fd">
+<script>
+  // المظهر: نهاري (الأصل) أو ليلي — يُحفظ على هذا الجهاز، ويُطبق قبل ظهور الصفحة
+  try { if (localStorage.getItem('dirar_portal_theme') === 'dark') document.documentElement.dataset.theme = 'dark'; } catch (e) {}
+  if (document.documentElement.dataset.theme) document.querySelector('meta[name=theme-color]').content = '#161a2b';
+</script>
+<link rel="preload" href="fonts/rubik-ar.woff2" as="font" type="font/woff2" crossorigin>
 <title>بوابة الدرجات — مدرسة ضرار بن الخطاب للبنين</title>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
@@ -11,49 +17,68 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  /* نظام ألوان واحد مع تطبيق سجل الدرجات: أخضر للهوية، والأحمر والعنبري والأزرق الرمادي للحالات فقط */
+  /* خط الواجهة Rubik (رخصة OFL). خط IBM Plex يبقى لورقة الطباعة فقط */
+  @font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(fonts/rubik-ar.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+  @font-face{font-family:Rubik;font-weight:300 900;font-display:swap;src:url(fonts/rubik-la.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+  /* نظام ألوان واحد مع سجل الدرجات: خلفية سماوية وبطاقات متدرجة الألوان (k0 للدرجة الكاملة) */
   :root {
-    --ink: #14211e; --muted: #53625d; --line: #dfe6e3; --line-2: #84958f; --bg: #f2f5f4; --card: #ffffff; --card-2: #f4f7f6;
-    --brand: #0b5d4c; --brand-d: #07493b; --brand-l: #cfe5de; --brand-xl: #ecf5f2; --on-brand: #fff; --spine: #0a4a3d; --spine-2: #c2dad3;
-    --danger: #b3261e; --danger-l: #fce7e5; --ok: #146c3e; --ok-l: #e0f3e7; --warn: #855000; --warn-l: #fdf0d5; --info: #3b5172; --info-l: #e6ecf5;
+    --ink: #141c2b; --muted: #55637a; --line: #e0e7f1; --line-2: #8290a6; --bg: #f4f8fd; --card: #fff; --card-2: #e6ecf7; --slate: #596a82;
+    --brand: #5b4bd6; --brand-d: #4536b4; --brand-l: #dcd7fb; --brand-xl: #f2f0fe; --on-brand: #fff; --grad: linear-gradient(to left,#2f66e0,#7b55e0);
+    --danger: #b3234a; --danger-l: #ffd3dc; --ok: #0f6b47; --ok-l: #d7f6e5; --warn: #855000; --warn-l: #ffe9b8; --info: #3355a6; --info-l: #d3e0ff; --track: #dde4ee;
+    --sh: 0 2px 8px rgba(60,80,130,.08);
+  --k0a:#f4ebfd;--k0m:#fdeeee;--k0b:#fff8d8;--k0x:#b394ea;--k0y:#f2cf5b;--k0p:linear-gradient(to left,#f7679b,#ff9466,#ffc93c);
+  --k1a:#e6f0fe;--k1b:#e7fbec;--k1x:#7fb2f2;--k1y:#7fd9a6;--k1p:linear-gradient(to left,#4b8df0,#34b6a0,#45c98c);
+  --k2a:#ffeaee;--k2b:#fff7d6;--k2x:#f28da4;--k2y:#f4d05f;--k2p:linear-gradient(to left,#f7679b,#ff9466,#ffc93c);
+  --k3a:#eceefd;--k3b:#f7effe;--k3x:#a3acec;--k3y:#d0a8f0;--k3p:linear-gradient(to left,#7f86ea,#c08bea);
+  --k4a:#e0f8f8;--k4b:#e9f0ff;--k4x:#6fd0d2;--k4y:#93b4f5;--k4p:linear-gradient(to left,#22b5bd,#5a92f2);
+  --k5a:#fff0dc;--k5b:#ffeaf4;--k5x:#f7b866;--k5y:#f29cc6;--k5p:linear-gradient(to left,#ff9f43,#f76fa6);
+  --c0:#dcc9f7;--c1:#bfdcfb;--c2:#ffc9cf;--c3:#cdd3f6;--c4:#b9ebf0;--c5:#ffdcae;
     color-scheme: light;
   }
-  @media screen and (prefers-color-scheme: dark) { :root {
-    --ink: #e8efec; --muted: #a3b2ac; --line: #2a3531; --line-2: #71827c; --bg: #0f1513; --card: #18201d; --card-2: #1f2926;
-    --brand: #5cc9ab; --brand-d: #8adcc5; --brand-l: #1f4a40; --brand-xl: #16302a; --on-brand: #04211a; --spine: #0e2822; --spine-2: #a9c2bb;
-    --danger: #ff9c93; --danger-l: #42201d; --ok: #7fd6a0; --ok-l: #17351f; --warn: #f5c06b; --warn-l: #3a2b10; --info: #afc3e2; --info-l: #25303f;
+  @media screen { :root[data-theme=dark] {
+    --ink: #eef1fa; --muted: #a8b2ca; --line: #323954; --line-2: #7d88a6; --bg: #161a2b; --card: #1f2439; --card-2: #282e47; --slate: #546687;
+    --brand: #a99cff; --brand-d: #c3baff; --brand-l: #3a3570; --brand-xl: #262446; --on-brand: #17123d; --grad: linear-gradient(to left,#8fb1ff,#b59cff);
+    --danger: #ff9fb6; --danger-l: #55243a; --ok: #86e3b4; --ok-l: #173c30; --warn: #ffcf73; --warn-l: #42320f; --info: #b0c6ff; --info-l: #2c3a66; --track: #3a4260;
+    --sh: 0 2px 8px rgba(0,0,0,.35);
+  --k0a:#33294f;--k0m:#402c44;--k0b:#423822;--k0x:#8468c4;--k0y:#b8963a;
+  --k1a:#1f2f50;--k1b:#1c3d37;--k1x:#466fae;--k1y:#3d8a67;
+  --k2a:#45253a;--k2b:#423822;--k2x:#b05a76;--k2y:#b8963a;
+  --k3a:#272c50;--k3b:#37294f;--k3x:#646dba;--k3y:#8a65ad;
+  --k4a:#183c46;--k4b:#232f55;--k4x:#358b93;--k4y:#5371b3;
+  --k5a:#43331f;--k5b:#452639;--k5x:#b07d37;--k5y:#ad5d86;
     color-scheme: dark;
   } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { -webkit-text-size-adjust: 100%; }
-  body { margin: 0; font-family: 'IBM Plex Sans Arabic', Tahoma, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+  body { margin: 0; font-family: Rubik, Tahoma, 'Segoe UI', sans-serif; background: var(--bg); color: var(--ink); font-size: 16px; line-height: 1.6; font-variant-numeric: tabular-nums; }
   button, input { font: inherit; color: inherit; }
   svg { flex: none; display: block; }
   b { font-weight: 600; }
   :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
-  header.top { background: var(--spine); color: #fff; padding: 10px 16px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); min-height: 64px; display: flex; align-items: center; gap: 12px; }
-  header.top :focus-visible { outline-color: #fff; }
-  header.top .logo { width: 42px; height: 42px; border-radius: 12px; background: rgba(255,255,255,.13); display: grid; place-items: center; flex: none; }
-  header.top h1 { margin: 0; font-size: 1.05rem; font-weight: 600; line-height: 1.4; }
-  header.top .sub { font-size: .82rem; color: var(--spine-2); line-height: 1.4; }
+  header.top { padding: 10px 14px; padding-top: calc(10px + env(safe-area-inset-top, 0px)); min-height: 64px; display: flex; align-items: center; gap: 10px; }
+  header.top .logo { width: 44px; height: 44px; border-radius: 14px; background: var(--grad); color: var(--on-brand); display: grid; place-items: center; flex: none; }
+  header.top h1 { margin: 0; font-size: 1.02rem; font-weight: 700; line-height: 1.4; }
+  header.top .sub { font-size: .82rem; color: var(--muted); line-height: 1.4; }
   header.top .grow { flex: 1; min-width: 0; }
+  .themeb { width: 44px; height: 44px; padding: 0; border: 1.5px solid var(--line); border-radius: 50%; background: var(--card); color: var(--brand-d); display: grid; place-items: center; cursor: pointer; flex: none; }
   main { max-width: 1080px; margin: 0 auto; padding: 16px 14px 48px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px; margin-bottom: 14px; box-shadow: var(--sh); }
   .hidden { display: none !important; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 9px 18px; border: 1px solid transparent; background: var(--brand); color: var(--on-brand); border-radius: 12px; cursor: pointer; font-weight: 600; line-height: 1.4; transition: background .15s; }
-  .btn:hover { background: var(--brand-d); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 9px 18px; border: 1px solid transparent; background: var(--grad); color: var(--on-brand); border-radius: 999px; cursor: pointer; font-weight: 600; line-height: 1.4; transition: background .15s; }
+  .btn:hover { filter: brightness(1.06); }
   .btn.sec { background: var(--card); color: var(--brand-d); border-color: var(--brand-l); }
-  .btn.sec:hover { background: var(--brand-xl); }
-  .btn.ghost { background: rgba(255,255,255,.13); color: #fff; min-height: 44px; font-weight: 500; font-size: .92rem; padding: 6px 16px; }
-  .btn.ghost:hover { background: rgba(255,255,255,.22); }
+  .btn.sec:hover { background: var(--brand-xl); filter: none; }
+  .btn.ghost { background: var(--card); color: var(--brand-d); border: 1.5px solid var(--line); min-height: 44px; font-weight: 500; font-size: .92rem; padding: 6px 16px; }
   .btn:disabled { opacity: .6; cursor: wait; }
   /* الدخول */
   .login { max-width: 430px; margin: 0 auto; position: relative; }
-  body.out::before { content: ""; position: absolute; inset-inline: 0; top: 0; height: 250px; background: var(--spine); z-index: -1; }
-  .hero { text-align: center; padding: 22px 6px 24px; color: #fff; }
-  .hero h2 { margin: 0 0 4px; font-size: 1.7rem; font-weight: 600; line-height: 1.4; }
-  .hero p { margin: 0; color: var(--spine-2); text-wrap: balance; }
-  .login .card { padding: 24px 20px; box-shadow: 0 10px 34px rgba(8,40,32,.12); }
+  .hero { text-align: center; padding: 14px 6px 22px; }
+  .crew { display: flex; justify-content: center; margin-bottom: 12px; }
+  .crew .av { width: 88px; height: 88px; margin-inline: -8px; box-shadow: 0 0 0 5px var(--bg); --kc: var(--c4); }
+  .crew .av:nth-child(2) { transform: translateY(-12px); z-index: 1; --kc: var(--c5); } .crew .av:last-child { --kc: var(--c2); }
+  .hero h2 { margin: 0 0 4px; font-size: 1.75rem; font-weight: 700; line-height: 1.4; }
+  .hero p { margin: 0; color: var(--muted); text-wrap: balance; }
+  .login .card { padding: 24px 20px; border: 2px solid transparent; background: linear-gradient(var(--card),var(--card)) padding-box, linear-gradient(to left,var(--k3x),var(--k2x),var(--k2y)) border-box; box-shadow: 0 10px 34px rgba(60,80,130,.14); }
   label { display: block; font-size: .95rem; margin-bottom: 8px; font-weight: 500; }
   input.pin { width: 100%; height: 64px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 14px; font-size: 1.7rem; font-weight: 500; letter-spacing: .35em; text-align: center; direction: ltr; background: var(--card); transition: border-color .15s, box-shadow .15s; }
   input.pin:focus { outline: none; border-color: var(--brand); box-shadow: 0 0 0 4px var(--brand-l); }
@@ -63,26 +88,52 @@
   .err { color: var(--danger); min-height: 1.6em; text-align: center; font-size: .95rem; font-weight: 500; margin-top: 10px; }
   .hint { color: var(--muted); font-size: .875rem; margin: 10px 0 0; }
   /* الطالب */
+  .who, .acard, .tcard { border: 2px solid transparent; border-radius: 20px; box-shadow: var(--sh); background: linear-gradient(to left,var(--ka),var(--kb)) padding-box, linear-gradient(to left,var(--kx),var(--ky)) border-box; }
+  .k0 { --ka: var(--k0a); --kb: var(--k0b); --kx: var(--k0x); --ky: var(--k0y); --kp: var(--k0p); --kc: var(--c0); }
+  .k1 { --ka: var(--k1a); --kb: var(--k1b); --kx: var(--k1x); --ky: var(--k1y); --kp: var(--k1p); --kc: var(--c1); }
+  .k2 { --ka: var(--k2a); --kb: var(--k2b); --kx: var(--k2x); --ky: var(--k2y); --kp: var(--k2p); --kc: var(--c2); }
+  .k3 { --ka: var(--k3a); --kb: var(--k3b); --kx: var(--k3x); --ky: var(--k3y); --kp: var(--k3p); --kc: var(--c3); }
+  .k4 { --ka: var(--k4a); --kb: var(--k4b); --kx: var(--k4x); --ky: var(--k4y); --kp: var(--k4p); --kc: var(--c4); }
+  .k5 { --ka: var(--k5a); --kb: var(--k5b); --kx: var(--k5x); --ky: var(--k5y); --kp: var(--k5p); --kc: var(--c5); }
+  .k0.acard { background: linear-gradient(to left,var(--k0a),var(--k0m),var(--k0b)) padding-box, linear-gradient(to left,var(--kx),var(--ky)) border-box; }
+  .who { --ka: var(--k3a); --kb: var(--k2a); --kx: var(--k3x); --ky: var(--k2x); --kc: var(--c0); }
+  .acards { display: grid; gap: 12px; padding-top: 6px; }
+  .acard { position: relative; display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-height: 76px; }
+  .acard .m { flex: 1; min-width: 0; display: grid; gap: 6px; }
+  .acard .nm { font-weight: 600; line-height: 1.4; } .acard .nm small { display: block; font-weight: 400; color: var(--muted); font-size: .84rem; }
+  .acard .ico { width: 46px; height: 46px; border-radius: 50%; background: var(--kc); display: grid; place-items: center; flex: none; }
+  .pwrap { display: flex; align-items: center; }
+  .pbar { flex: 1; height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; } .pbar i { display: block; height: 100%; border-radius: 6px; background: var(--kp); }
+  .k0 .pbar i { background: repeating-linear-gradient(115deg,rgba(255,255,255,.32) 0 9px,transparent 9px 20px), var(--kp); }
+  .pwrap .star { margin-inline-start: -12px; position: relative; }
+  .medal { position: absolute; top: -9px; inset-inline-end: -5px; filter: drop-shadow(0 2px 3px rgba(120,70,0,.25)); }
+  .val { display: grid; justify-items: center; min-width: 62px; line-height: 1.3; } .val b { font-weight: 700; font-size: 1.3rem; direction: ltr; unicode-bidi: isolate; } .val b small { font-weight: 400; font-size: .86rem; color: var(--muted); }
+  .k0 .val { padding-inline-end: 20px; } .val em { font-style: normal; font-size: .78rem; font-weight: 500; background: #ffe08a; color: #6b3f00; border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .tcard { --ka: var(--k3a); --kb: var(--k1a); --kx: var(--k3x); --ky: var(--k1x); display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-top: 12px; }
+  .tcard .l { flex: 1; font-weight: 700; font-size: 1.1rem; } .tcard .l small { display: block; font-weight: 400; font-size: .84rem; color: var(--muted); }
+  .ring { position: relative; display: grid; place-items: center; width: 84px; height: 78px; flex: none; } .ring svg { width: 84px; height: 84px; margin-bottom: -6px; } .ring b { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; font-weight: 700; font-size: 1.24rem; line-height: 1.15; } .ring b small { font-weight: 400; font-size: .74rem; color: var(--muted); }
   .who { display: flex; align-items: center; gap: 14px; }
-  .av { width: 64px; height: 64px; border-radius: 50%; background: var(--brand-l); color: var(--brand-d); display: grid; place-items: center; font-size: 1.35rem; font-weight: 600; line-height: 1; flex: none; overflow: hidden; }
+  .av { width: 82px; height: 82px; border-radius: 50%; background: var(--kc, var(--c1)); flex: none; overflow: hidden; }
+  .av svg { width: 100%; height: 100%; }
   .av img { width: 100%; height: 100%; object-fit: cover; }
-  .who h2 { margin: 0; font-size: 1.2rem; font-weight: 600; line-height: 1.45; }
+  .who h2 { margin: 0; font-size: 1.2rem; font-weight: 700; line-height: 1.45; }
   .who .meta { color: var(--muted); font-size: .92rem; }
   .who .btn { margin-inline-start: auto; padding-inline: 14px; }
   .subj-tabs { display: flex; gap: 8px; overflow-x: auto; margin: 0 -14px 14px; padding: 2px 14px 4px; scrollbar-width: none; scroll-padding-inline: 14px; }
   .subj-tabs::-webkit-scrollbar { display: none; }
-  .subj-tabs button { flex: none; display: grid; gap: 0; text-align: start; border: 1px solid var(--line); background: var(--card); padding: 8px 14px; min-height: 56px; border-radius: 14px; cursor: pointer; font-weight: 500; font-size: .95rem; line-height: 1.45; white-space: nowrap; transition: background .15s, border-color .15s; }
+  .subj-tabs button { flex: none; display: flex; align-items: center; gap: 9px; text-align: start; border: 1.5px solid var(--line); background: var(--card); padding: 7px 16px 7px 18px; padding-inline: 8px 18px; min-height: 56px; border-radius: 999px; cursor: pointer; font-weight: 500; font-size: .95rem; line-height: 1.45; white-space: nowrap; transition: background .15s, border-color .15s; }
+  .subj-tabs button > span { display: grid; }
   .subj-tabs button small { color: var(--muted); font-size: .82rem; font-weight: 400; direction: ltr; unicode-bidi: isolate; text-align: right; }
   .subj-tabs button:hover { border-color: var(--brand); }
-  .subj-tabs button.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand); font-weight: 600; }
+  .subj-tabs button.on { background: var(--slate); border-color: var(--slate); color: #fff; font-weight: 600; }
   .subj-tabs button.on small { color: inherit; opacity: .9; }
-  .subhead { display: flex; align-items: baseline; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; margin-bottom: 14px; }
-  .subhead h3 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+  .subhead { display: flex; align-items: center; gap: 2px 12px; margin-bottom: 14px; }
+  .subhead h3 { margin: 0; font-size: 1.28rem; font-weight: 700; line-height: 1.4; }
   .subhead .t { color: var(--muted); font-size: .92rem; }
-  .seg { display: flex; gap: 2px; background: var(--card-2); border: 1px solid var(--line); border-radius: 13px; padding: 4px; margin-bottom: 8px; }
-  .seg button { flex: 1 1 auto; border: 0; background: transparent; padding: 6px; min-height: 44px; border-radius: 10px; font-weight: 500; font-size: .9rem; line-height: 1.35; color: var(--muted); cursor: pointer; transition: background .15s; }
-  .seg button.on { background: var(--card); color: var(--brand-d); font-weight: 600; box-shadow: 0 1px 3px rgba(10,40,32,.16); }
-  .seg .n { display: inline-block; min-width: 20px; padding: 0 5px; margin-inline-start: 5px; border-radius: 10px; background: var(--brand-xl); color: var(--brand-d); font-size: .78rem; text-align: center; }
+  .seg { display: flex; gap: 2px; background: var(--card-2); border-radius: 999px; padding: 4px; margin-bottom: 8px; }
+  .seg button { flex: 1 1 auto; border: 0; background: transparent; padding: 6px; min-height: 44px; border-radius: 999px; font-weight: 500; font-size: .9rem; line-height: 1.35; color: var(--muted); cursor: pointer; transition: background .15s; }
+  .seg button.on { background: var(--slate); color: #fff; font-weight: 600; }
+  .seg .n { display: inline-block; min-width: 20px; padding: 0 5px; margin-inline-start: 5px; border-radius: 10px; background: var(--card); color: var(--brand-d); font-size: .78rem; text-align: center; }
   table { width: 100%; border-collapse: collapse; }
   th, td { padding: 12px 8px; border-bottom: 1px solid var(--line); text-align: start; }
   th { font-size: .84rem; color: var(--muted); font-weight: 500; padding-block: 10px; }
@@ -99,7 +150,7 @@
   .empty { text-align: center; color: var(--muted); padding: 34px 12px; }
   .note { display: flex; gap: 12px; align-items: flex-start; padding: 13px 4px; border-bottom: 1px solid var(--line); }
   .note:last-child { border-bottom: 0; }
-  .note .ic { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; background: var(--ok-l); color: var(--ok); flex: none; }
+  .note .ic { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: var(--ok-l); color: var(--ok); flex: none; }
   .note.imp .ic { background: var(--warn-l); color: var(--warn); }
   .note .x { flex: 1; min-width: 0; }
   .note .d { color: var(--muted); font-size: .86rem; }
@@ -109,7 +160,7 @@
   .print-only { display: none; }
   #printArea { display: none; }
   /* نافذة اختيار الطباعة */
-  .dlg { position: fixed; inset: 0; background: rgba(6,20,16,.5); display: grid; place-items: center; z-index: 50; padding: 16px; }
+  .dlg { position: fixed; inset: 0; background: rgba(30,34,70,.45); display: grid; place-items: center; z-index: 50; padding: 16px; }
   .dlg .box { background: var(--card); border-radius: 20px; width: min(440px, 100%); padding: 20px; max-height: 90vh; overflow: auto; box-shadow: 0 12px 40px rgba(8,28,23,.25); }
   .dlg h3 { margin: 0 0 2px; font-size: 1.2rem; font-weight: 600; }
   .dlg .opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; border: 1px solid var(--brand-l); background: var(--brand-xl); border-radius: 14px; padding: 12px 14px; margin-top: 14px; cursor: pointer; font-weight: 600; color: var(--brand-d); }
@@ -117,7 +168,7 @@
   .dlg .opt small { display: block; font-weight: 400; color: var(--muted); }
   .dlg .subs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
   .dlg .subs button { border: 1px solid var(--line); background: var(--card); border-radius: 12px; padding: 9px 8px; min-height: 48px; cursor: pointer; font-weight: 500; }
-  @media (max-width: 400px) { .seg button { font-size: .84rem; padding-inline: 3px; } .seg .n { margin-inline-start: 3px; } .who { gap: 12px; } .av { width: 56px; height: 56px; } }
+  @media (max-width: 400px) { .seg button { font-size: .8rem; padding-inline: 4px; } .seg .n { margin-inline-start: 3px; } .who { gap: 12px; } .who .av { width: 68px; height: 68px; } }
   /* الحاسوب: المواد في قائمة على اليمين والتفاصيل بجانبها */
   @media (min-width: 900px) {
     header.top { padding-inline: max(24px, calc((100vw - 1052px) / 2)); }
@@ -126,10 +177,11 @@
     #studentView .who { grid-column: 1; margin-bottom: 14px; flex-wrap: wrap; }
     #studentView .who > div:nth-child(2) { flex: 1; }
     #studentView .who .btn { width: 100%; margin: 4px 0 0; }
-    .subj-tabs { grid-column: 1; flex-direction: column; overflow: visible; margin: 0; padding: 8px; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+    .subj-tabs { grid-column: 1; flex-direction: column; overflow: visible; margin: 0; padding: 8px; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
     .subj-tabs:empty { display: none; }
-    .subj-tabs button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; border-color: transparent; white-space: normal; background: transparent; }
+    .subj-tabs button { min-height: 54px; border-color: transparent; white-space: normal; background: transparent; }
     .subj-tabs button:hover:not(.on) { background: var(--brand-xl); border-color: transparent; }
+    .subj-tabs button > span { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .subj-tabs button small { font-size: .88rem; white-space: nowrap; }
     #panels { grid-column: 2; grid-row: 1 / 4; }
     #panels .card { padding: 24px; }
@@ -154,12 +206,13 @@
 <header class="top">
   <div class="logo"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M18 4.933V21"/><path d="m4 6 7.106-3.79a2 2 0 0 1 1.788 0L20 6"/><path d="m6 11-3.52 2.147a1 1 0 0 0-.48.854V19a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a1 1 0 0 0-.48-.853L18 11"/><path d="M6 4.933V21"/><circle cx="12" cy="9" r="2"/></svg></div>
   <div class="grow"><h1 id="schoolName">مدرسة ضرار بن الخطاب للبنين</h1><div class="sub">بوابة الدرجات للطلاب وأولياء الأمور</div></div>
+  <button id="themeBtn" class="themeb"></button>
   <button id="outBtn" class="btn ghost hidden" onclick="logout()">خروج</button>
 </header>
 <main>
   <!-- الدخول -->
   <section id="loginView" class="login">
-    <div class="hero"><h2>أهلاً بكم</h2><p>تابع درجات كل المواد وملاحظات المعلمين برقم سري واحد.</p></div>
+    <div class="hero"><div class="crew" id="crew"></div><h2>أهلاً بكم</h2><p>تابع درجات كل المواد وملاحظات المعلمين برقم سري واحد.</p></div>
     <div class="card">
       <form id="loginForm">
         <label for="pin">الرقم السري للطالب</label>
@@ -190,7 +243,7 @@
 <div id="printArea"></div>
 <style>
   /* ورقة الطباعة */
-  #printArea { font-size: 11px; line-height: 1.35; color: #000; }
+  #printArea { --brand: #0b5d4c; font-family: 'IBM Plex Sans Arabic', Tahoma, 'Segoe UI', sans-serif; font-size: 11px; line-height: 1.35; color: #000; }
   #printArea .ph { display: flex; align-items: center; gap: 10px; border-bottom: 2px solid var(--brand); padding-bottom: 6px; margin-bottom: 8px; }
   #printArea .ph img, #printArea .ph .pav { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 1px solid #999; display: grid; place-items: center; font-weight: 800; }
   #printArea .ph .t { flex: 1; }
@@ -219,6 +272,8 @@
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js';
 import { getFirestore, doc, getDoc, collection, getDocs } from 'https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js';
 
+import { kid, star, medal, ring, pic, picFor, subjPic, DEFS } from './art.js';
+
 const app = initializeApp({
   apiKey: 'AIzaSyCWQAPEIyVMiQvwsTsjl3dQA4_ueswk-lc',
   authDomain: 'dirar-grades.firebaseapp.com',
@@ -236,6 +291,20 @@ const IC = {
   file: '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>'
 };
 const icon = (n, w) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:inline-block;vertical-align:-2px">${IC[n]}</svg>`;
+// زر النهار والليل
+const setThemeBtn = () => {
+  const dark = document.documentElement.dataset.theme === 'dark'; const b = $('themeBtn'); const l = dark ? 'الوضع النهاري' : 'الوضع الليلي';
+  b.innerHTML = `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>' : '<path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/>'}</svg>`; b.title = l; b.setAttribute('aria-label', l);
+  document.querySelector('meta[name=theme-color]').content = dark ? '#161a2b' : '#f4f8fd';
+};
+$('themeBtn').addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  if (dark) document.documentElement.dataset.theme = 'dark'; else delete document.documentElement.dataset.theme;
+  try { localStorage.setItem('dirar_portal_theme', dark ? 'dark' : 'light'); } catch (e) {}
+  setThemeBtn();
+});
+document.body.insertAdjacentHTML('afterbegin', DEFS); setThemeBtn();
+$('crew').innerHTML = ['محمد بن علي', 'أحمد سالم', 'خالد بن ناصر الشبلي'].map((n, i) => `<div class="av">${kid(n, { grad: i === 1 })}</div>`).join('');
 const STATUS = { A: 'غائب', L: 'متأخر', E: 'لا يستحق' };
 const LS_KEY = 'dirar_portal_sid';
 let meta = null, current = null, subTab = {};
@@ -268,6 +337,20 @@ function cellHTML(x) {
   if (x.v == null) return '<span class="lbl none">لم تُرصد</span>';
   return `<span class="score">${fmt(x.v)}</span>`;
 }
+// بطاقة ملونة لكل نشاط، والدرجة الكاملة بوسام ونجمة
+function actCard(x, i) {
+  const max = Number(x.max) || 0, has = !x.s && x.v != null, win = has && max > 0 && +x.v === max;
+  return `<div class="acard k${win ? 0 : i % 5 + 1}">${win ? medal(36) : ''}<span class="ico">${pic(picFor(x.n), 28)}</span>
+    <div class="m"><div class="nm">${esc(x.n)}${x.date ? `<small>${esc(fmtDay(x.date))}</small>` : ''}</div><div class="pwrap"><span class="pbar"><i style="width:${has && max ? Math.max(0, Math.min(100, x.v / max * 100)).toFixed(0) : 0}%"></i></span>${win ? star(24) : ''}</div></div>
+    <div class="val">${has ? `<b>${fmt(x.v)}<small> / ${fmt(max)}</small></b>${win ? '<em>درجة كاملة!</em>' : ''}` : `${cellHTML(x)}<small class="hint" style="margin:2px 0 0">من ${fmt(max)}</small>`}</div></div>`;
+}
+function caCards(s) {
+  if (!s.ca?.length) return caHTML(s);
+  const f = Number(s.caMax) ? s.caTotal / s.caMax : 0;
+  return `<div class="acards">${s.ca.map(actCard).join('')}</div>
+    <div class="tcard"><div class="l">المجموع<small>الغياب والتأخر و«لا يستحق» تُحسب صفراً.</small></div>${ring(s.caGraded ? f : 0, `${s.caGraded ? fmt(s.caTotal) : '—'}<small>من ${fmt(s.caMax)}</small>`, 'b')}</div>`;
+}
+const exCards = s => s.ex?.length ? `<div class="acards">${s.ex.map(actCard).join('')}</div>` : exHTML(s);
 function groupNotes(notes) {
   const map = new Map();
   for (const n of notes || []) {
@@ -302,7 +385,7 @@ function render() {
   $('loginView').classList.add('hidden'); $('studentView').classList.remove('hidden'); $('outBtn').classList.remove('hidden'); document.body.classList.remove('out');
   $('stName').textContent = info.name || '';
   $('stMeta').textContent = [info.cls ? 'الصف ' + info.cls : '', meta?.termName || ''].filter(Boolean).join(' · ');
-  $('stAv').innerHTML = info.photo ? `<img src="${esc(info.photo)}" alt="">` : esc((info.name || '؟').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(''));
+  $('stAv').innerHTML = info.photo ? `<img src="${esc(info.photo)}" alt="">` : kid(info.name || '');
   if (!subjects.length) {
     $('subjTabs').innerHTML = '';
     $('panels').innerHTML = '<div class="card empty">لم تُنشر درجات بعد. ستظهر هنا عندما يرصدها المعلمون.</div>';
@@ -310,18 +393,18 @@ function render() {
   }
   const active = subjects.find(x => x.id === current.active) ? current.active : subjects[0].id;
   current.active = active;
-  $('subjTabs').innerHTML = subjects.map(x => `<button class="${x.id === active ? 'on' : ''}" ${x.id === active ? 'aria-current="true"' : ''} data-s="${esc(x.id)}">${esc(x.subject)}${x.ca?.length ? `<small>${x.caGraded ? fmt(x.caTotal) : '—'} / ${fmt(x.caMax)}</small>` : ''}</button>`).join('');
+  $('subjTabs').innerHTML = subjects.map(x => `<button class="${x.id === active ? 'on' : ''}" ${x.id === active ? 'aria-current="true"' : ''} data-s="${esc(x.id)}">${subjPic(x.subject, 38)}<span>${esc(x.subject)}${x.ca?.length ? `<small>${x.caGraded ? fmt(x.caTotal) : '—'} / ${fmt(x.caMax)}</small>` : ''}</span></button>`).join('');
   $('panels').innerHTML = subjects.map(x => {
     const t = subTab[x.id] || 'ca';
     const nNotes = groupNotes(x.notes).length;
     return `<div class="card subj panel ${x.id === active ? '' : 'hidden'}" data-p="${esc(x.id)}">
-      <div class="subhead"><h3>${esc(x.subject)}</h3><span class="t">${x.teacher ? 'المعلم: ' + esc(x.teacher) : ''}</span></div>
+      <div class="subhead">${subjPic(x.subject, 48)}<div><h3>${esc(x.subject)}</h3><span class="t">${x.teacher ? 'المعلم: ' + esc(x.teacher) : ''}</span></div></div>
       <div class="seg">
         <button class="${t === 'ca' ? 'on' : ''}" data-t="ca" data-s="${esc(x.id)}">التقويم المستمر</button>
         <button class="${t === 'ex' ? 'on' : ''}" data-t="ex" data-s="${esc(x.id)}">الأنشطة الإضافية<span class="n">${(x.ex || []).length}</span></button>
         <button class="${t === 'notes' ? 'on' : ''}" data-t="notes" data-s="${esc(x.id)}">الملاحظات<span class="n">${nNotes}</span></button>
       </div>
-      <div class="screen-only">${t === 'ex' ? exHTML(x) : t === 'notes' ? notesHTML(x) : caHTML(x)}</div>
+      <div class="screen-only">${t === 'ex' ? exCards(x) : t === 'notes' ? notesHTML(x) : caCards(x)}</div>
       <div class="print-only"><h4>التقويم المستمر</h4>${caHTML(x)}${x.ex?.length ? `<h4>الأنشطة الإضافية</h4>${exHTML(x)}` : ''}${nNotes ? `<h4>الملاحظات</h4>${notesHTML(x)}` : ''}</div>
     </div>`;
   }).join('');
@@ -387,6 +470,7 @@ window.addEventListener('afterprint', () => document.body.classList.remove('prin
 window.openPrint = () => {
   const subs = current?.subjects || [];
   if (!subs.length) { window.print(); return; }
+  for (const w of [400, 500, 600]) document.fonts.load(`${w} 12px "IBM Plex Sans Arabic"`, 'ا1').catch(() => {}); // خط ورقة الطباعة
   const d = document.createElement('div'); d.className = 'dlg no-print';
   d.innerHTML = `<div class="box" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT">طباعة التقرير</h3><p class="hint" style="margin:0">اختر ما تريد طباعته</p>
     <button class="opt" data-all>${icon('file', 24)}<span>جميع المواد <small>كل المواد في ورقة واحدة قدر الإمكان</small></span></button>
